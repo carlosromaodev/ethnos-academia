@@ -37,6 +37,7 @@ function activateFields() {
 }
 
 function render() {
+  homeResize?.disconnect();
   const requested = location.hash.slice(1);
   logout.hidden=!account;
   if (/^(cursos|comunidade)(\/|$)|^(curso|aula)\//.test(requested)) {location.replace('/legacy/#'+requested);return;}
@@ -49,6 +50,7 @@ function render() {
   app.replaceChildren(source.content.cloneNode(true));
   app.dataset.page = key;
   activateFields();
+  if(key==='painel')setupHomeRails();
   if(key==='mural')showPosts();
   if(key==='certificados')setupCertificates();
   if(key==='catalogo')setupCatalogue();
@@ -77,6 +79,7 @@ app.addEventListener('input', event => {
 smallScreen.addEventListener('change',render);
 window.addEventListener('hashchange',render);
 let account = null;
+let academyCourses = [];
 let afterLogin = 'painel';
 const privatePages = new Set(['certificados','painel','mural','meus-cursos','aula','atividade','progresso','sala','pagamento','referencia','confirmacao','turma']);
 const otherCourses = [
@@ -144,7 +147,7 @@ app.addEventListener('submit',async event=>{
     const response=await sessionRequest({action:'login',phone:form.elements.phone.value,password:form.elements.password.value,remember:form.elements.remember.checked});
     const result=await response.json();
     if(!response.ok) throw new Error(result.error || 'Não foi possível entrar.');
-    account=result.student;location.hash=afterLogin;
+    account=result.student;academyCourses=result.courses;location.hash=afterLogin;
   } catch(error) {form.querySelector('[role=alert]').textContent=error.message;}
   finally{button.disabled=false;}
 });
@@ -156,9 +159,68 @@ logout.onclick=async()=>{
   account=null;afterLogin='painel';location.hash='entrar';render();
 };
 async function startPortal() {
-  try {const response=await sessionRequest();if(response.ok)account=(await response.json()).student;} catch {}
+  try {const response=await sessionRequest();if(response.ok){const data=await response.json();account=data.student;academyCourses=data.courses;}} catch {}
   render();
 }
+let homeResize;
+function setupHomeRails() {
+  const list = app.querySelector('#continuar-lista');
+  const lessons = [{title:'Métodos de Investigação Etnográfica', lesson:'Registar o que se observa', completed:8, total:14, photo:'assets/etnografia.jpg', url:'#aula'}];
+  let progress = {fotografia:[0]};
+  try {
+    const stored = JSON.parse(localStorage.getItem('ethnos.academia.v1'));
+    if (stored?.progress) progress = stored.progress;
+  } catch {}
+  for (const course of academyCourses) {
+    const done = new Set((Array.isArray(progress[course.id]) ? progress[course.id] : []).filter(n => Number.isInteger(n) && n >= 0 && n < course.lessons.length));
+    const next = course.lessons.findIndex((_, index) => !done.has(index));
+    if (!done.size || next === -1) continue;
+    lessons.push({title:course.title, lesson:course.lessons[next][0], completed:done.size, total:course.lessons.length, photo:'/legacy/images/'+course.id+'.webp', url:'/legacy/#aula/'+course.id+'/'+next});
+  }
+  for (const course of lessons) {
+    const item = document.createElement('li');
+    item.innerHTML = '<a class="resume-card"><img alt=""><div><small></small><strong></strong><span></span><progress aria-label="Aulas concluídas"></progress></div><b aria-hidden="true">↗</b></a>';
+    const link = item.querySelector('a');
+    link.href = course.url;
+    link.querySelector('img').src = course.photo;
+    link.querySelector('small').textContent = course.title;
+    link.querySelector('strong').textContent = course.lesson;
+    link.querySelector('span').textContent = course.completed+' de '+course.total+' aulas concluídas';
+    const meter = link.querySelector('progress');
+    meter.max = course.total; meter.value = course.completed;
+    list.append(item);
+  }
+  homeResize = new ResizeObserver(entries => entries.forEach(entry => entry.target.dispatchEvent(new Event('scroll'))));
+  for (const rail of app.querySelectorAll('.home-rail')) {
+    const track = rail.querySelector('ul');
+    const [previous, next] = rail.querySelectorAll('header button');
+    function update() {
+      const end = track.scrollWidth - track.clientWidth;
+      previous.disabled = track.scrollLeft < 2;
+      next.disabled = track.scrollLeft >= end - 2;
+      previous.parentElement.hidden = end < 2;
+    }
+    function move(direction) {
+      const start = track.firstElementChild.getBoundingClientRect().left;
+      const stops = Array.from(track.children, item => item.getBoundingClientRect().left - start);
+      const x = track.scrollLeft;
+      const left = direction > 0 ? stops.find(stop => stop > x+2) ?? track.scrollWidth : stops.reverse().find(stop => stop < x-2) ?? 0;
+      track.scrollTo({left, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    }
+    previous.onclick = () => move(-1);
+    next.onclick = () => move(1);
+    track.onkeydown = event => {
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      if(event.key==='Home' || event.key==='End') track.scrollLeft = event.key==='Home' ? 0 : track.scrollWidth;
+      else move(event.key==='ArrowLeft' ? -1 : 1);
+    };
+    track.addEventListener('scroll',update,{passive:true});
+    homeResize.observe(track);
+    update();
+  }
+}
+
 startPortal();
 
 function setupCatalogue() {
@@ -247,3 +309,4 @@ function setupCertificates(){
     };
   }
 }
+
