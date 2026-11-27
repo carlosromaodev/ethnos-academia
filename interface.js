@@ -91,6 +91,7 @@ window.addEventListener('hashchange',()=>{
   positions.set(currentEntry,{y:scrollY,rails:Array.from(app.querySelectorAll('.home-rail ul'),track=>[track.id,track.scrollLeft])});
   currentEntry=nextEntry;
   const draw=()=>{
+    if(currentEntry!==nextEntry)return;
     render();
     connectMotion();
     if(restore)for(const [id,x] of restore.rails){const track=document.getElementById(id);if(track)track.scrollLeft=x;}
@@ -98,7 +99,10 @@ window.addEventListener('hashchange',()=>{
   };
   pendingTransition?.skipTransition();
   if(document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches){
-    pendingTransition=document.startViewTransition(draw);
+    const transition=document.startViewTransition(draw);
+    pendingTransition=transition;
+    transition.ready.catch(error=>{if(error.name!=='AbortError')console.warn('Transição visual indisponível',error);});
+    transition.finished.then(()=>{if(pendingTransition===transition)pendingTransition=null;});
   }else draw();
 });
 let account = null;
