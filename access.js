@@ -13,11 +13,6 @@ function setupAccess(key) {
       node.replaceWith(memberLink(ids[node.textContent.trim()],true));
     }
   }
-  if(key==='entrar'){
-    const form=app.querySelector('#access');
-    form.hidden=true;
-    if(registration.phone)app.querySelector('[name=phone]').value=registration.phone;
-  }
   if(key==='registo'){
     const field=app.querySelector('[name=fullName]');field.value=registration.name||'';
     app.querySelector('[name=newPhone]').value=registration.phone||'';
@@ -31,12 +26,8 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('[data-action]');if(!button)return;
   const action=button.dataset.action;
   if(action==='close-menu'){navigation.close();return;}
-  if(action==='known-account'||action==='use-password'){
-    const phone=app.querySelector('[name=phone]');if(action==='known-account')phone.value='940000000';
-    app.querySelector('#access').hidden=false;
-    (phone.value?app.querySelector('[name=password]'):phone).focus();
-  }else if(action==='sms-help'||action==='recovery-help'){
-    accessNotice('O acesso de demonstração usa telemóvel e palavra-passe. O envio de códigos por SMS e email está desactivado.',button.parentElement);
+  if(action==='recovery-help'){
+    accessNotice('Para entrar no perfil de demonstração, abra Entrar e confirme o número 940000000.',button.parentElement);
   }else if(action==='delivery'||action==='single'||action==='interest'){
     if(action!=='interest')for(const other of button.parentElement.querySelectorAll('[data-action="'+action+'"]'))other.setAttribute('aria-pressed','false');
     button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));

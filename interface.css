@@ -148,3 +148,5 @@ dialog nav a{border:0;color:inherit}dialog [data-action=logout][hidden]{display:
 .module{border-top:1px solid #bdaf9c}.module:last-child{border-bottom:1px solid #bdaf9c}.module summary{cursor:pointer;padding:16px 0;display:flex;align-items:center;gap:14px}.module summary small{color:#8e2d1e}.module summary:after{content:'+';margin-left:auto}.module[open] summary:after{content:'−'}.module p{margin:0 0 16px}
 .enrolled-courses{display:grid;gap:14px;padding:20px}.enrolled-courses .jacket{min-height:190px}
 @media(max-width:760px){.programme-columns{grid-template-columns:1fr}.programme-info{padding-inline:16px}.programme-cta{width:100%}}
+#access.number-access{display:grid;gap:10px}.number-access button{min-height:50px;background:#8e2d1e;color:white;font:inherit;font-weight:600}.number-access a{font-size:13px;text-decoration:underline}
+#access.number-access:not(:has([role=alert]:not(:empty))){display:grid}

@@ -112,7 +112,7 @@ window.addEventListener('hashchange',()=>{
 });
 let account = null;
 let academyCourses = [];
-let afterLogin = 'painel';
+let afterLogin = 'pessoa-alex';
 const privatePages = new Set(['certificados','painel','mural','meus-cursos','aula','atividade','progresso','sala','pagamento','referencia','confirmacao','turma']);
 function comments() {
   try {return JSON.parse(localStorage.getItem('ethnos.mural.v2') || '[]');} catch {return [];}
@@ -127,10 +127,10 @@ app.addEventListener('submit',async event=>{
   const form=event.target, button=app.querySelector('[data-login]');
   button.disabled=true;
   try {
-    const response=await sessionRequest({action:'login',phone:form.elements.phone.value,password:form.elements.password.value,remember:!!form.elements.remember?.checked});
+    const response=await sessionRequest({action:'demo-login',phone:form.elements.phone.value});
     const result=await response.json();
     if(!response.ok) throw new Error(result.error || 'Não foi possível entrar.');
-    account=result.student;academyCourses=result.courses;location.hash=afterLogin;
+    account=result.student;academyCourses=result.courses;location.hash=afterLogin;afterLogin='pessoa-alex';
   } catch(error) {form.querySelector('[role=alert]').textContent=error.message;}
   finally{button.disabled=false;}
 });
@@ -139,7 +139,7 @@ logout.textContent='Terminar sessão';
 
 logout.onclick=async()=>{
   if(!(await sessionRequest({action:'logout'})).ok)return;
-  account=null;afterLogin='painel';location.hash='entrar';render();
+  account=null;afterLogin='pessoa-alex';location.hash='entrar';render();
 };
 async function startPortal() {
   try {const response=await sessionRequest();if(response.ok){const data=await response.json();account=data.student;academyCourses=data.courses;}} catch {}
