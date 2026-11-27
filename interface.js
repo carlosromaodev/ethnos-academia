@@ -181,27 +181,47 @@ function setupCatalogue() {
     }
   }
   const cards=Array.from(app.querySelectorAll('[data-course]'));
-  let filter='';
+  let filter='',theme='',duration='';
+  const controls=[];
+  const themes=['Investigação','Organizações','Audiovisual','Cultura e património'];
   const searchText=mobile?'Pesquisar cursos':'Pesquisar por tema, formador ou palavra-chave';
   const searchLabel=Array.from(app.querySelectorAll('div,span')).find(el=>Array.from(el.childNodes).some(n=>n.nodeType===3 && n.textContent.trim()===searchText));
   const input=document.createElement('input');input.type='search';input.className='field';input.placeholder=searchText;input.setAttribute('aria-label','Pesquisar cursos');
   if(searchLabel) {const node=Array.from(searchLabel.childNodes).find(n=>n.nodeType===3 && n.textContent.trim()===searchText);node.replaceWith(input);}
-  const status=mobile?exact(app,'cursos · Investigação')?.parentElement:Array.from(app.querySelectorAll('span')).find(el=>el.textContent.includes('4 resultados')&&!el.children.length);
+  const status=mobile?Array.from(app.querySelectorAll('span')).find(el=>el.textContent.trim()==='6 cursos · Investigação'):Array.from(app.querySelectorAll('span')).find(el=>el.textContent.includes('4 resultados')&&!el.children.length);
   function update(){
     let count=0;
     cards.forEach((card,index)=>{
-      const match=(!filter||formats[index]===filter)&&card.textContent.toLocaleLowerCase().includes(input.value.trim().toLocaleLowerCase());
+      const match=(!filter||formats[index]===filter)&&(!theme||themes[index]===theme)&&(!duration||duration==='4–12')&&card.textContent.toLocaleLowerCase().includes(input.value.trim().toLocaleLowerCase());
       card.style.setProperty('display',match?'':'none',match?'':'important');if(match){card.style.display=mobile?'flex':'grid';count++;}
     });
+    for(const [label,control] of controls) {
+      const selected=label===filter||label===theme||label===duration||(label==='Todos'&&!filter);
+      control.setAttribute('aria-pressed',String(selected));
+      if(control.firstElementChild && formats.includes(label)){
+        Object.assign(control.firstElementChild.style,{border:'1px solid #1a1611',background:selected?'#1a1611':'transparent'});
+      }else if(label!=='limpar'){
+        Object.assign(control.style,{background:selected?'#1a1611':'transparent',color:selected?'#faf6ef':'#1a1611',border:'1px solid #d8cfbf'});
+      }
+    }
     if(status)status.textContent=count+' '+(count===1?'curso':'cursos');
   }
+  if(searchLabel && !mobile)searchLabel.style.flex='1';
   input.oninput=update;
-  for(const label of ['Todos','Online','Híbrido','Presencial','Gratuitos','limpar']) {
+  for(const label of ['Todos','Online','Híbrido','Presencial','Gratuitos','limpar',...themes,'Até 4 sem.','4–12','12+']) {
     const control=Array.from(app.querySelectorAll('span,div')).find(el=>el.textContent.trim()===label && !el.closest('[data-course]') && !Array.from(el.children).some(c=>c.textContent.trim()===label));
     if(!control)continue;
     control.setAttribute('role','button');control.tabIndex=0;control.style.cursor='pointer';
-    control.onclick=()=>{filter=(label==='Todos'||label==='limpar'||label===filter)?'':label;if(label==='limpar')input.value='';update();};
+    controls.push([label,control]);
+    control.onclick=()=>{
+      if(label==='limpar'){filter=theme=duration='';input.value='';}
+      else if(themes.includes(label)){theme=theme===label?'':label;}
+      else if(['Até 4 sem.','4–12','12+'].includes(label)){duration=duration===label?'':label;}
+      else filter=label==='Todos'||label===filter?'':label;
+      update();
+    };
     control.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();control.click();}};
   }
   update();
 }
+
