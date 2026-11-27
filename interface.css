@@ -137,3 +137,14 @@ dialog nav a{border:0;color:inherit}dialog [data-action=logout][hidden]{display:
 .access-page button[data-action=single][aria-pressed=true]{background:#1a1611!important;color:#faf6ef!important}
 .access-page [data-action=finish-register],.access-page [data-action=register-next],.access-page [data-action=recovery-help]{width:100%}
 @media(prefers-reduced-motion:no-preference){::view-transition-group(course-art),::view-transition-group(member-photo){animation-duration:220ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}}
+.programme{max-width:1130px;margin:auto;padding:clamp(16px,4vw,48px);min-height:65svh}
+.programme-back{display:table;margin-bottom:20px;font-size:14px;font-weight:600}
+.programme-hero{min-height:clamp(248px,34vw,400px)}.programme-hero .jacket-copy{padding:clamp(20px,3vw,40px)}.programme-hero h1{font-size:clamp(30px,4.5vw,60px);max-width:21ch}
+.programme-columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:clamp(24px,5vw,64px);margin-top:24px}
+.programme h2{font-size:23px;letter-spacing:-.035em;margin:20px 0 10px}.programme p{line-height:1.55;max-width:64ch}
+.programme-info{padding:0 20px 20px;border:1px solid #cebfab;align-self:start}.programme-author{display:flex;align-items:center;gap:12px}
+.programme-info dl{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:16px 0;border-block:1px solid #d8cfbf;font-size:14px}.programme-info dd{margin:0;text-align:right}
+.programme-cta{display:inline-flex;align-items:center;justify-content:center;background:#8e2d1e;color:#fff!important;min-height:46px;padding:10px 20px;font-weight:600}
+.module{border-top:1px solid #bdaf9c}.module:last-child{border-bottom:1px solid #bdaf9c}.module summary{cursor:pointer;padding:16px 0;display:flex;align-items:center;gap:14px}.module summary small{color:#8e2d1e}.module summary:after{content:'+';margin-left:auto}.module[open] summary:after{content:'−'}.module p{margin:0 0 16px}
+.enrolled-courses{display:grid;gap:14px;padding:20px}.enrolled-courses .jacket{min-height:190px}
+@media(max-width:760px){.programme-columns{grid-template-columns:1fr}.programme-info{padding-inline:16px}.programme-cta{width:100%}}

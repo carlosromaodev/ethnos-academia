@@ -42,7 +42,11 @@ function render() {
   logout.hidden=!account;
   if (/^(cursos|comunidade)(\/|$)|^(curso|aula)\//.test(requested)) {location.replace('/legacy/#'+requested);return;}
   document.querySelector('#student-bar').hidden=!account;
-  if (/^curso-[1-5]$/.test(requested)) {showCourse(Number(requested.slice(-1)));return;}
+  const programme=/^(curso|turma|inscricao)-([1-5])$/.exec(requested);
+  if(programme){
+    if(programme[1]!=='curso' && !account){afterLogin=requested;location.replace('#entrar');return;}
+    showProgramme(programme[2],programme[1]);return;
+  }
   const social=['mural','agenda','colegas'].includes(requested) || (requested.startsWith('pessoa-') && Object.hasOwn(members,requested.slice(7))) || requested.startsWith('conversa-');
   let key = social || screens.some(screen=>screen.dataset.page===requested) ? requested : 'inicio';
   if((social || privatePages.has(key)) && !account){afterLogin=key;location.replace('#entrar');return;}
@@ -58,6 +62,7 @@ function render() {
   if(account && app.querySelector('.frame.mobile>div:first-child img[alt^="ETHNOS"]')) app.querySelector('.frame.mobile>div:first-child').hidden=true;
   if(key==='certificados')setupCertificates();
   if(key==='catalogo')setupCatalogue();
+  if(key==='meus-cursos')appendEnrolledCourses();
   const logo = app.querySelector('img[alt^="ETHNOS"]');
   if (logo && !logo.closest('a')) {
     const home = document.createElement('a');
@@ -109,28 +114,6 @@ let account = null;
 let academyCourses = [];
 let afterLogin = 'painel';
 const privatePages = new Set(['certificados','painel','mural','meus-cursos','aula','atividade','progresso','sala','pagamento','referencia','confirmacao','turma']);
-const otherCourses = [
-  null,
-  ['Inteligência Cultural nas Organizações','Marta Kiala','Online · 6 semanas','Trabalhe a escuta intercultural, a leitura de contextos e a comunicação em equipas angolanas.','organizacoes'],
-  ['Introdução ao Documentário Etnográfico','João Manuel','Presencial · 10 semanas','Da preparação da entrevista à montagem, acompanhe uma história de campo e construa uma curta documental.','documentario'],
-  ['Património, Memória e Comunidades','Luísa Kiala','Híbrido · 12 semanas','Recolha histórias orais, organize um arquivo comunitário e desenhe um projecto de memória com os moradores.','patrimonio'],
-  ['Fundamentos de Consultoria Sociocultural','Marta Kiala','Online · 6 semanas','Explore o diagnóstico participativo e construa uma proposta de intervenção com uma comunidade.','consultoria'],
-  ['Escrita de Relatórios de Investigação','Paulo Neto','Online · 4 semanas','Transforme notas de campo em argumentos claros, com fontes, contexto e exemplos.','escrita']
-];
-function showCourse(index) {
-  const [title,teacher,format,description,photo] = otherCourses[index];
-  app.innerHTML = '<article class="course-detail"><a href="#catalogo">← Catálogo</a><h1></h1><img alt=""><p class="course-format"></p><p class="summary"></p><a href="#mural">Conhecer a comunidade →</a></article>';
-  const jacket=screens.find(item=>item.dataset.page==='catalogo').content.querySelector('[data-course="'+index+'"]').cloneNode(true);
-  jacket.removeAttribute('href');jacket.removeAttribute('data-course');
-  const heading=document.createElement('h1');heading.textContent=title;jacket.querySelector('strong').replaceWith(heading);
-  app.querySelector('h1').remove();app.querySelector('.course-detail img').replaceWith(jacket);
-  app.querySelector('.course-format').textContent=format+' · '+teacher;
-  app.querySelector('.summary').textContent=description;
-  app.dataset.page='curso-'+index;
-  document.title=title+' · ETHNOS Angola';
-  navigation.close();
-
-}
 function comments() {
   try {return JSON.parse(localStorage.getItem('ethnos.mural.v2') || '[]');} catch {return [];}
 }
