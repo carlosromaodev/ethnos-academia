@@ -41,9 +41,12 @@ function render() {
   const requested = location.hash.slice(1);
   logout.hidden=!account;
   if (/^(cursos|comunidade)(\/|$)|^(curso|aula)\//.test(requested)) {location.replace('/legacy/#'+requested);return;}
+  document.querySelector('#student-bar').hidden=!account;
   if (/^curso-[1-5]$/.test(requested)) {showCourse(Number(requested.slice(-1)));return;}
-  let key = screens.some(screen=>screen.dataset.page===requested) ? requested : 'inicio';
-  if(privatePages.has(key) && !account){afterLogin=key;location.replace('#entrar');return;}
+  const social=['mural','agenda','colegas'].includes(requested) || (requested.startsWith('pessoa-') && Object.hasOwn(members,requested.slice(7))) || requested.startsWith('conversa-');
+  let key = social || screens.some(screen=>screen.dataset.page===requested) ? requested : 'inicio';
+  if((social || privatePages.has(key)) && !account){afterLogin=key;location.replace('#entrar');return;}
+  if(social){setupCommunity(key);navigation.close();app.focus({preventScroll:true});return;}
   const layouts = smallScreen.matches ? ['mobile','compact','wide'] : ['wide','mobile','compact'];
   const candidates = screens.filter(screen => screen.dataset.page === key);
   const source = layouts.map(layout => candidates.find(item => item.dataset.layout === layout)).find(Boolean);
@@ -51,7 +54,8 @@ function render() {
   app.dataset.page = key;
   activateFields();
   if(key==='painel')setupHomeRails();
-  if(key==='mural')showPosts();
+  setupAccess(key);
+  if(account && app.querySelector('.frame.mobile>div:first-child img[alt^="ETHNOS"]')) app.querySelector('.frame.mobile>div:first-child').hidden=true;
   if(key==='certificados')setupCertificates();
   if(key==='catalogo')setupCatalogue();
   const logo = app.querySelector('img[alt^="ETHNOS"]');
@@ -62,10 +66,10 @@ function render() {
     logo.replaceWith(home);
     home.append(logo);
   }
-  document.title = pageNames.get(key) + ' · ETHNOS Angola';
+  document.title = (pageNames.get(key) || app.querySelector('h1,h2')?.textContent || 'Academia') + ' · ETHNOS Angola';
   navigation.close();
   app.focus({preventScroll:true});
-  window.scrollTo(0,0);
+
 }
 document.addEventListener('click', event => {
   if (event.target.closest('[data-menu]')) navigation.showModal();
@@ -77,7 +81,26 @@ app.addEventListener('input', event => {
   if (event.target.value) event.target.nextElementSibling?.focus();
 });
 smallScreen.addEventListener('change',render);
-window.addEventListener('hashchange',render);
+history.scrollRestoration='manual';
+const positions=new Map();
+let currentEntry=window.navigation?.currentEntry?.key || location.hash;
+let pendingTransition;
+window.addEventListener('hashchange',()=>{
+  const nextEntry=window.navigation?.currentEntry?.key || location.hash;
+  const restore=positions.get(nextEntry);
+  positions.set(currentEntry,{y:scrollY,rails:Array.from(app.querySelectorAll('.home-rail ul'),track=>[track.id,track.scrollLeft])});
+  currentEntry=nextEntry;
+  const draw=()=>{
+    render();
+    connectMotion();
+    if(restore)for(const [id,x] of restore.rails){const track=document.getElementById(id);if(track)track.scrollLeft=x;}
+    window.scrollTo({top:restore?.y || 0,behavior:'instant'});
+  };
+  pendingTransition?.skipTransition();
+  if(document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+    pendingTransition=document.startViewTransition(draw);
+  }else draw();
+});
 let account = null;
 let academyCourses = [];
 let afterLogin = 'painel';
@@ -102,37 +125,10 @@ function showCourse(index) {
   app.dataset.page='curso-'+index;
   document.title=title+' · ETHNOS Angola';
   navigation.close();
-  window.scrollTo(0,0);
+
 }
 function comments() {
   try {return JSON.parse(localStorage.getItem('ethnos.mural.v2') || '[]');} catch {return [];}
-}
-function showPosts() {
-  const field=app.querySelector('#message');
-  if (!field) return;
-  const panel=field.parentElement.parentElement;
-  const section=document.createElement('section');
-  section.setAttribute('aria-label','Mensagens da turma');
-  section.setAttribute('aria-live','polite');
-  panel.after(section);
-  function refresh() {
-    section.replaceChildren();
-    const rows=[...comments(),{name:'Teresa Costa',text:'Testei o guia no Kikolo. Pedir autorização antes de abrir o caderno fez toda a diferença na conversa.'},{name:'Nuno Silva',text:'Partilhei com a turma as perguntas que usei na entrevista sobre memória do bairro.'}];
-    for(const row of rows) {
-      const article=document.createElement('article');article.className='post';
-      const name=document.createElement('strong');name.textContent=row.name;
-      const body=document.createElement('p');body.textContent=row.text;
-      article.append(name,body);section.append(article);
-    }
-    app.querySelector('#char-count').textContent=field.value.length+'/500';
-  }
-  field.oninput=()=>{app.querySelector('#char-count').textContent=field.value.length+'/500';};
-  app.querySelector('[data-post]').onclick=()=>{
-    const text=field.value.trim();if(!text){field.focus();return;}
-    localStorage.setItem('ethnos.mural.v2',JSON.stringify([{name:account.name,text},...comments()].slice(0,100)));
-    field.value='';refresh();
-  };
-  refresh();
 }
 async function sessionRequest(body) {
   const options = body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'};
@@ -144,16 +140,16 @@ app.addEventListener('submit',async event=>{
   const form=event.target, button=app.querySelector('[data-login]');
   button.disabled=true;
   try {
-    const response=await sessionRequest({action:'login',phone:form.elements.phone.value,password:form.elements.password.value,remember:form.elements.remember.checked});
+    const response=await sessionRequest({action:'login',phone:form.elements.phone.value,password:form.elements.password.value,remember:!!form.elements.remember?.checked});
     const result=await response.json();
     if(!response.ok) throw new Error(result.error || 'Não foi possível entrar.');
     account=result.student;academyCourses=result.courses;location.hash=afterLogin;
   } catch(error) {form.querySelector('[role=alert]').textContent=error.message;}
   finally{button.disabled=false;}
 });
-const logout=document.createElement('button');
+const logout=navigation.querySelector('[data-action=logout]');
 logout.textContent='Terminar sessão';
-navigation.querySelector('nav').append(logout);
+
 logout.onclick=async()=>{
   if(!(await sessionRequest({action:'logout'})).ok)return;
   account=null;afterLogin='painel';location.hash='entrar';render();
@@ -309,4 +305,5 @@ function setupCertificates(){
     };
   }
 }
+
 
