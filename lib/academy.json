@@ -1,0 +1,199 @@
+{
+  "student": {
+    "name": "Alex Manuel",
+    "initials": "AM",
+    "phone": "940000000"
+  },
+  "courses": [
+    {
+      "id": "fotografia",
+      "category": "Fotografia",
+      "title": "O olhar fotográfico",
+      "instructor": "Lídia Manuel",
+      "description": "Descobre como a luz, o enquadramento e a distância transformam um gesto quotidiano num retrato com intenção.",
+      "level": "Iniciação",
+      "minutes": 48,
+      "color": "apricot",
+      "alt": "Fotógrafa com uma câmara junto a uma parede terracota.",
+      "lessons": [
+        [
+          "Aprender a observar",
+          8,
+          "Antes da câmara, vem o olhar. Fica alguns minutos no mesmo lugar e repara no que muda: a sombra de uma árvore, o movimento de uma mão, a distância entre duas pessoas. Uma fotografia começa quando escolhes qual desses sinais merece atenção.",
+          "Fotografa o mesmo lugar três vezes. Em cada imagem, escolhe um detalhe diferente como assunto principal."
+        ],
+        [
+          "Ler a luz natural",
+          12,
+          "Posiciona uma pessoa junto a uma janela. Com a luz de frente o rosto fica uniforme. À medida que a pessoa roda, a luz lateral desenha volume nas faces e no nariz. Observa primeiro a transição da luz para a sombra e só depois ajusta a exposição.",
+          "Faz dois retratos no mesmo local, um de frente para a janela e outro de lado. Compara a forma das sombras."
+        ],
+        [
+          "Compor um retrato",
+          14,
+          "O fundo participa no retrato. Antes de fotografar, percorre com os olhos as quatro margens da imagem. Desloca-te para afastar linhas que cruzam o rosto e deixa espaço na direção do olhar. A distância até à pessoa muda a relação dela com o ambiente.",
+          "Faz um retrato próximo e outro em plano aberto. Escolhe aquele que conta melhor a história da pessoa."
+        ],
+        [
+          "Editar uma série",
+          14,
+          "Espalha as imagens lado a lado. Escolhe uma abertura que apresente o lugar, uma imagem intermédia que revele uma relação e um fecho que acrescente um detalhe. O ritmo nasce da alternância entre escalas e intensidades.",
+          "Organiza três fotografias numa sequência e dá-lhe um título de até cinco palavras."
+        ]
+      ]
+    },
+    {
+      "id": "design",
+      "category": "Design",
+      "title": "Cartazes com voz",
+      "instructor": "Dário Neto",
+      "description": "Constrói um cartaz de raiz, desde os primeiros esboços à escolha de tipografia, cor e composição.",
+      "level": "Iniciação",
+      "minutes": 55,
+      "color": "lemon",
+      "alt": "Designer a compor um cartaz colorido numa oficina de impressão.",
+      "lessons": [
+        [
+          "Encontrar a mensagem",
+          10,
+          "Um cartaz precisa de uma ideia que possa ser lida à distância. Escreve uma frase com o convite principal e separa os detalhes de serviço, como local e data. A hierarquia começa nessa escolha.",
+          "Reduz o anúncio de uma feira de bairro a um título com seis palavras."
+        ],
+        [
+          "Desenhar com letras",
+          15,
+          "Experimenta a mesma palavra em três pesos. Observa a mancha que a palavra forma antes de a leres. Uma letra condensada permite trabalhar a escala num suporte estreito.",
+          "Desenha três miniaturas usando apenas o título e um tipo de letra."
+        ],
+        [
+          "Cor e contraste",
+          14,
+          "Escolhe uma cor para o papel, uma para a informação e uma para o detalhe que pede atenção. Experimenta o cartaz em tons de cinzento para perceber se a hierarquia se mantém.",
+          "Cria duas paletas e verifica qual permite ler o título mais longe."
+        ],
+        [
+          "Preparar a impressão",
+          16,
+          "Confere o formato final e as margens de segurança. Imprime uma prova pequena, afasta-te dois passos e regista a primeira informação que consegues ler.",
+          "Revê a prova e faz uma alteração de escala antes de fechar o cartaz."
+        ]
+      ]
+    },
+    {
+      "id": "cinema",
+      "category": "Cinema",
+      "title": "Cinema de rua",
+      "instructor": "Nuno Sebastião",
+      "description": "Filma uma sequência curta a partir dos sons, movimentos e encontros de um lugar.",
+      "level": "Intermédio",
+      "minutes": 62,
+      "color": "blue",
+      "alt": "Realizador angolano enquadra uma cena de rua com a câmara.",
+      "lessons": [
+        [
+          "Escolher um lugar",
+          12,
+          "Visita o mesmo lugar em dois horários. Escuta os sons contínuos e os que surgem uma só vez. Procura um ponto de vista que explique como as pessoas circulam e pede consentimento a quem vai aparecer de perto.",
+          "Faz uma lista de três sons e três movimentos que caracterizam o lugar."
+        ],
+        [
+          "Construir uma sequência",
+          18,
+          "Um plano aberto situa o espectador. Um plano médio acompanha a ação e o detalhe revela textura. Planeia cada mudança de escala a partir de uma ação que possa continuar no corte.",
+          "Desenha três planos de alguém a preparar uma banca de mercado."
+        ],
+        [
+          "Escutar o ambiente",
+          14,
+          "Grava um minuto de som ambiente no mesmo ponto da filmagem. Escuta com auscultadores para identificar vento e ruído de manuseamento. Esta faixa ajuda a manter continuidade entre dois planos.",
+          "Grava o mesmo som a duas distâncias e descreve o que se perde em cada uma."
+        ],
+        [
+          "Montar o ritmo",
+          18,
+          "Começa por ordenar os planos sem música. Vê onde uma ação termina e a seguinte começa. Mudar a duração de um plano pode tornar uma rua tranquila ou apressada.",
+          "Monta uma sequência de trinta segundos e cria uma segunda versão mais lenta."
+        ]
+      ]
+    },
+    {
+      "id": "narrativa",
+      "category": "Escrita",
+      "title": "Histórias do lugar",
+      "instructor": "Inês Chaves",
+      "description": "Leva as vozes, os cheiros e as memórias da tua rua para o papel numa crónica curta.",
+      "level": "Iniciação",
+      "minutes": 44,
+      "color": "lavender",
+      "alt": "Escritora angolana toma notas junto a uma janela em Luanda.",
+      "lessons": [
+        [
+          "Recolher fragmentos",
+          8,
+          "Leva um caderno e escolhe uma esquina familiar. Anota frases ouvidas, ritmos de passagem e pequenos gestos. Separa o que observaste daquilo que imaginaste a seguir.",
+          "Regista cinco detalhes que só alguém naquele lugar poderia ter notado."
+        ],
+        [
+          "Dar voz a uma cena",
+          13,
+          "A posição de quem narra decide o que o leitor sabe. Escreve primeiro como testemunha e depois como participante. Repara nas palavras que mudam quando a cena te envolve.",
+          "Conta o mesmo encontro em duas vozes diferentes."
+        ],
+        [
+          "Escrever com os sentidos",
+          11,
+          "Um objeto concreto pode guardar uma memória inteira. Descreve o seu peso, temperatura e marca de uso. Deixa que esses detalhes conduzam à pessoa que o segurou.",
+          "Escreve um parágrafo sobre um objeto sem usar o seu nome."
+        ],
+        [
+          "Rever uma crónica",
+          12,
+          "Lê o texto em voz alta e marca os pontos onde a respiração pede pausa. Corta repetições e verifica se a última frase transforma a maneira de ler a primeira.",
+          "Fecha uma crónica de duzentas palavras e experimenta dois finais."
+        ]
+      ]
+    }
+  ],
+  "discussions": [
+    {
+      "id": "a1",
+      "course": "fotografia",
+      "name": "Marta Domingos",
+      "initials": "MD",
+      "tint": "apricot",
+      "age": "há 2 h",
+      "text": "Fiz o exercício da janela com a minha irmã. Bastou ela rodar um pouco o rosto para a sombra mudar a expressão toda.",
+      "likes": 8
+    },
+    {
+      "id": "a2",
+      "course": "design",
+      "name": "Celso André",
+      "initials": "CA",
+      "tint": "lemon",
+      "age": "há 5 h",
+      "text": "Imprimi o cartaz pequeno e vi logo que a data desaparecia. A prova em papel fez mesmo diferença.",
+      "likes": 5
+    },
+    {
+      "id": "a3",
+      "course": "narrativa",
+      "name": "Neusa Bento",
+      "initials": "NB",
+      "tint": "lavender",
+      "age": "ontem",
+      "text": "Escrevi sobre a paragem de táxi onde esperava pela minha mãe. Comecei pelo som das portas e o resto veio atrás.",
+      "likes": 12
+    },
+    {
+      "id": "a4",
+      "course": "cinema",
+      "name": "Abel Quissanga",
+      "initials": "AQ",
+      "tint": "blue",
+      "age": "ontem",
+      "text": "Quando tirei a música da montagem, ouvi o pregão da rua pela primeira vez. Acabou por marcar o ritmo dos cortes.",
+      "likes": 6
+    }
+  ]
+}
