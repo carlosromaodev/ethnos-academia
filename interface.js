@@ -40,7 +40,7 @@ function render() {
   const requested = location.hash.slice(1);
   logout.hidden=!account;
   if (/^(cursos|comunidade)(\/|$)|^(curso|aula)\//.test(requested)) {location.replace('/legacy/#'+requested);return;}
-  if (/^curso-[1-3]$/.test(requested)) {showCourse(Number(requested.slice(-1)));return;}
+  if (/^curso-[1-5]$/.test(requested)) {showCourse(Number(requested.slice(-1)));return;}
   let key = screens.some(screen=>screen.dataset.page===requested) ? requested : 'inicio';
   if(privatePages.has(key) && !account){afterLogin=key;location.replace('#entrar');return;}
   const layouts = smallScreen.matches ? ['mobile','compact','wide'] : ['wide','mobile','compact'];
@@ -50,6 +50,7 @@ function render() {
   app.dataset.page = key;
   activateFields();
   if(key==='mural')showPosts();
+  if(key==='certificados')setupCertificates();
   if(key==='catalogo')setupCatalogue();
   const logo = app.querySelector('img[alt^="ETHNOS"]');
   if (logo && !logo.closest('a')) {
@@ -77,18 +78,22 @@ smallScreen.addEventListener('change',render);
 window.addEventListener('hashchange',render);
 let account = null;
 let afterLogin = 'painel';
-const privatePages = new Set(['painel','mural','meus-cursos','aula','atividade','progresso','sala','pagamento','referencia','confirmacao','turma']);
+const privatePages = new Set(['certificados','painel','mural','meus-cursos','aula','atividade','progresso','sala','pagamento','referencia','confirmacao','turma']);
 const otherCourses = [
   null,
   ['Inteligência Cultural nas Organizações','Marta Kiala','Online · 6 semanas','Trabalhe a escuta intercultural, a leitura de contextos e a comunicação em equipas angolanas.','organizacoes'],
   ['Introdução ao Documentário Etnográfico','João Manuel','Presencial · 10 semanas','Da preparação da entrevista à montagem, acompanhe uma história de campo e construa uma curta documental.','documentario'],
-  ['Património, Memória e Comunidades','Luísa Kiala','Híbrido · 12 semanas','Recolha histórias orais, organize um arquivo comunitário e desenhe um projecto de memória com os moradores.','patrimonio']
+  ['Património, Memória e Comunidades','Luísa Kiala','Híbrido · 12 semanas','Recolha histórias orais, organize um arquivo comunitário e desenhe um projecto de memória com os moradores.','patrimonio'],
+  ['Fundamentos de Consultoria Sociocultural','Marta Kiala','Online · 6 semanas','Explore o diagnóstico participativo e construa uma proposta de intervenção com uma comunidade.','consultoria'],
+  ['Escrita de Relatórios de Investigação','Paulo Neto','Online · 4 semanas','Transforme notas de campo em argumentos claros, com fontes, contexto e exemplos.','escrita']
 ];
 function showCourse(index) {
   const [title,teacher,format,description,photo] = otherCourses[index];
   app.innerHTML = '<article class="course-detail"><a href="#catalogo">← Catálogo</a><h1></h1><img alt=""><p class="course-format"></p><p class="summary"></p><a href="#mural">Conhecer a comunidade →</a></article>';
-  app.querySelector('h1').textContent=title;
-  app.querySelector('img').src='assets/'+photo+'.jpg';
+  const jacket=screens.find(item=>item.dataset.page==='catalogo').content.querySelector('[data-course="'+index+'"]').cloneNode(true);
+  jacket.removeAttribute('href');jacket.removeAttribute('data-course');
+  const heading=document.createElement('h1');heading.textContent=title;jacket.querySelector('strong').replaceWith(heading);
+  app.querySelector('h1').remove();app.querySelector('.course-detail img').replaceWith(jacket);
   app.querySelector('.course-format').textContent=format+' · '+teacher;
   app.querySelector('.summary').textContent=description;
   app.dataset.page='curso-'+index;
@@ -158,32 +163,13 @@ startPortal();
 
 function setupCatalogue() {
   const mobile = app.querySelector('.mobile');
-  const titles=['Métodos de Investigação Etnográfica',...otherCourses.slice(1).map(course=>course[0])];
-  const formats=['Híbrido','Online','Presencial','Híbrido'];
-  const exact=(root,text)=>Array.from(root.querySelectorAll('span,div,a,b')).find(el=>el.textContent.trim()===text && !el.children.length);
-  if(mobile) {
-    const first=app.querySelector('#capa-4').parentElement.parentElement.parentElement;
-    const second=app.querySelector('#capa-5').parentElement.parentElement.parentElement;
-    first.dataset.course='0';second.dataset.course='1';
-    for(let i=2;i<4;i++) {
-      const card=second.cloneNode(true);card.dataset.course=String(i);
-      const cover=card.querySelector('.cover');cover.removeAttribute('id');cover.style.backgroundImage='url(assets/'+otherCourses[i][4]+'.jpg)';
-      for(const [from,to] of [[titles[1],titles[i]],['Marta Kiala',otherCourses[i][1]],['Organizações',i===2?'Audiovisual':'Património'],['6 semanas',i===2?'10 semanas':'12 semanas'],['ONLINE',formats[i].toUpperCase()],['MK',i===2?'JM':'LK']]) {
-        const el=exact(card,from);if(el)el.textContent=to;
-      }
-      second.parentElement.append(card);
-    }
-    for(const card of app.querySelectorAll('[data-course]')){
-      const index=Number(card.dataset.course), title=exact(card,titles[index]);
-      if(title && title.tagName!=='A'){
-        const a=document.createElement('a');a.href='#curso-'+index;a.textContent=title.textContent;title.replaceChildren(a);
-      }
-    }
-  }
+  const formats=['Híbrido','Online','Presencial','Híbrido','Online','Online'];
+  const weeks=[8,6,10,12,6,4];
   const cards=Array.from(app.querySelectorAll('[data-course]'));
   let filter='',theme='',duration='';
   const controls=[];
-  const themes=['Investigação','Organizações','Audiovisual','Cultura e património'];
+  const scope=app.querySelector('[data-filter-panel]') || app;
+  const themes=['Investigação','Organizações','Audiovisual','Cultura e património','Organizações','Investigação'];
   const searchText=mobile?'Pesquisar cursos':'Pesquisar por tema, formador ou palavra-chave';
   const searchLabel=Array.from(app.querySelectorAll('div,span')).find(el=>Array.from(el.childNodes).some(n=>n.nodeType===3 && n.textContent.trim()===searchText));
   const input=document.createElement('input');input.type='search';input.className='field';input.placeholder=searchText;input.setAttribute('aria-label','Pesquisar cursos');
@@ -192,8 +178,8 @@ function setupCatalogue() {
   function update(){
     let count=0;
     cards.forEach((card,index)=>{
-      const match=(!filter||formats[index]===filter)&&(!theme||themes[index]===theme)&&(!duration||duration==='4–12')&&card.textContent.toLocaleLowerCase().includes(input.value.trim().toLocaleLowerCase());
-      card.style.setProperty('display',match?'':'none',match?'':'important');if(match){card.style.display=mobile?'flex':'grid';count++;}
+      const match=(!filter||formats[index]===filter)&&(!theme||themes[index]===theme)&&(!duration||(duration==='Até 4 sem.' && weeks[index]<=4)||(duration==='4–12' && weeks[index]>=4 && weeks[index]<=12)||(duration==='12+' && weeks[index]>12))&&card.textContent.toLocaleLowerCase().includes(input.value.trim().toLocaleLowerCase());
+      card.style.setProperty('display',match?'':'none',match?'':'important');if(match){card.style.removeProperty('display');count++;}
     });
     for(const [label,control] of controls) {
       const selected=label===filter||label===theme||label===duration||(label==='Todos'&&!filter);
@@ -204,12 +190,23 @@ function setupCatalogue() {
         Object.assign(control.style,{background:selected?'#1a1611':'transparent',color:selected?'#faf6ef':'#1a1611',border:'1px solid #d8cfbf'});
       }
     }
+    const total=[filter,theme,duration].filter(Boolean).length;
+    const indicator=app.querySelector('[data-filter-count]');
+    if(indicator){indicator.textContent=mobile?String(total):total+' filtros ativos · ';indicator.hidden=mobile&&!total;}
     if(status)status.textContent=count+' '+(count===1?'curso':'cursos');
   }
   if(searchLabel && !mobile)searchLabel.style.flex='1';
   input.oninput=update;
-  for(const label of ['Todos','Online','Híbrido','Presencial','Gratuitos','limpar',...themes,'Até 4 sem.','4–12','12+']) {
-    const control=Array.from(app.querySelectorAll('span,div')).find(el=>el.textContent.trim()===label && !el.closest('[data-course]') && !Array.from(el.children).some(c=>c.textContent.trim()===label));
+  const toggle=app.querySelector('[data-filter-toggle]');
+  if(toggle){
+    const strip=Array.from(app.querySelectorAll('span')).find(el=>el.textContent==='Todos')?.parentElement;
+    if(strip){toggle.setAttribute('aria-expanded','true');toggle.onclick=()=>{
+      const expanded=toggle.getAttribute('aria-expanded')==='true';
+      strip.style.display=expanded?'none':'flex';toggle.setAttribute('aria-expanded',String(!expanded));
+    };}
+  }
+  for(const label of ['Todos','Online','Híbrido','Presencial','Gratuitos','limpar',...new Set(themes),'Até 4 sem.','4–12','12+']) {
+    const control=Array.from(scope.querySelectorAll('span,div')).find(el=>el.textContent.trim()===label && !el.closest('[data-course]') && !Array.from(el.children).some(c=>c.textContent.trim()===label));
     if(!control)continue;
     control.setAttribute('role','button');control.tabIndex=0;control.style.cursor='pointer';
     controls.push([label,control]);
@@ -225,3 +222,28 @@ function setupCatalogue() {
   update();
 }
 
+
+function setupCertificates(){
+  const paper=app.querySelector('.certificate-paper');
+  const progress=app.querySelector('.certificate-progress');
+  const accountName=account?.name || 'Alex Manuel';
+  const status=document.createElement('p');
+  status.setAttribute('role','status');
+  progress.after(status);
+  for(const button of app.querySelectorAll('[data-certificate]')){
+    button.onclick=async()=>{
+      const action=button.dataset.certificate;
+      if(action==='PDF'){window.print();return;}
+      if(action==='Verificar'){status.textContent='ETH-C-2291 · Certificado de demonstração emitido em nome de '+accountName+'.';return;}
+      if(action==='Partilhar'){
+        const text='ETHNOS Angola · Workshop de Inteligência Cultural · '+accountName+' · ETH-C-2291';
+        try{if(navigator.share)await navigator.share({title:'Certificado ETHNOS',text});else{await navigator.clipboard.writeText(text);status.textContent='Dados do certificado copiados.';}}
+        catch(error){if(error.name!=='AbortError')status.textContent=text;}
+        return;
+      }
+      const target=action.startsWith('Emitidos')?paper:progress;
+      target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      target.tabIndex=-1;target.focus({preventScroll:true});
+    };
+  }
+}
