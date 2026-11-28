@@ -150,3 +150,13 @@ dialog nav a{border:0;color:inherit}dialog [data-action=logout][hidden]{display:
 @media(max-width:760px){.programme-columns{grid-template-columns:1fr}.programme-info{padding-inline:16px}.programme-cta{width:100%}}
 #access.number-access{display:grid;gap:10px}.number-access button{min-height:50px;background:#8e2d1e;color:white;font:inherit;font-weight:600}.number-access a{font-size:13px;text-decoration:underline}
 #access.number-access:not(:has([role=alert]:not(:empty))){display:grid}
+.detail-23{width:min(100%,640px);margin-inline:auto;min-height:100svh;color:#1a1611;isolation:isolate}
+.detail-23>div[style*="flex:1"]{overflow:visible!important}.detail-23 button{font:inherit;border:0;padding:0;cursor:pointer}.detail-23 a{color:inherit;text-decoration:none}
+.detail-23 .detail-purchase{position:sticky!important;bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom))!important;margin-top:auto}
+.detail-23 [data-detail-action=save][aria-pressed=true]{background:#c98f26!important}
+.detail-23 [data-choice]{cursor:pointer}.detail-23 [data-choice][aria-checked=true]{border:1.5px solid #1a1611!important}.detail-23 [data-choice][aria-checked=false]{border:1px solid #e5dccb!important;box-shadow:none!important}
+.detail-23 [data-choice=group][aria-checked=true]{box-shadow:5px 5px 0 #c98f26}.detail-23 [hidden]{display:none!important}
+.trainer-dialog{margin:auto;padding:24px;height:auto}.module-note{margin:0;padding:10px 12px 14px 42px;font-size:14px;line-height:1.5}.discount-code{padding:10px 12px}
+@media print{body:has([data-design="3.3"]) .detail-purchase{display:none!important}}
+.detail-23 [aria-checked=true] .selection-mark::before{content:"";width:10px;height:10px;background:#1a1611}
+.detail-23 [data-field=price]{white-space:nowrap}.detail-23 [data-field=receiptCourse]{min-width:0;text-align:right}

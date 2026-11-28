@@ -42,10 +42,13 @@ function render() {
   logout.hidden=!account;
   if (/^(cursos|comunidade)(\/|$)|^(curso|aula)\//.test(requested)) {location.replace('/legacy/#'+requested);return;}
   document.querySelector('#student-bar').hidden=!account;
-  const programme=/^(curso|turma|inscricao)-([1-5])$/.exec(requested);
-  if(programme){
-    if(programme[1]!=='curso' && !account){afterLogin=requested;location.replace('#entrar');return;}
-    showProgramme(programme[2],programme[1]);return;
+  const courseScreen=/^(curso|programa|turma|pagamento|referencia|confirmacao|inscricao)(?:-([1-5]))?$/.exec(requested);
+  if(courseScreen){
+    const id=Number(courseScreen[2]||0);
+    let page=courseScreen[1]==='inscricao'?'confirmacao':courseScreen[1];
+    if(!['curso','programa'].includes(page)&&!account){afterLogin=requested;location.replace('#entrar');return;}
+    if(page==='confirmacao'&&!registrationFor(id))page='turma';
+    showCourseScreen(id,page);return;
   }
   const social=['mural','agenda','colegas'].includes(requested) || (requested.startsWith('pessoa-') && Object.hasOwn(members,requested.slice(7))) || requested.startsWith('conversa-');
   let key = social || screens.some(screen=>screen.dataset.page===requested) ? requested : 'inicio';
