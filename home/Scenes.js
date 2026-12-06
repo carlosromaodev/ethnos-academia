@@ -199,16 +199,16 @@ export function UnitsScene({ mobile, inset, width, height, value, reduced, activ
     <View>
       {units.map((item, index) => {
         const selected = active === index;
-        return <View key={item.id} dataSet={{ motion: 'deck-copy', index }}
+        return <View key={item.id} dataSet={{ motion: 'deck-copy', index, current: selected ? 'yes' : 'no' }}
           accessibilityElementsHidden={!selected} importantForAccessibility={selected ? 'auto' : 'no-hide-descendants'}
           aria-hidden={!selected} pointerEvents={selected ? 'auto' : 'none'}
-          style={[{ opacity: selected ? 1 : 0 }, !selected && StyleSheet.absoluteFill]}>
+          style={[{ opacity: selected ? 1 : 0, zIndex: selected ? 1 : 0 }, !selected && StyleSheet.absoluteFill]}>
           <Enter reduced={reduced || web || !selected} distance={30} key={web || reduced ? item.id : selected.toString()} style={{ gap: 7 }}>
             <Title size={mobile ? 35 : 60} italic={index === 4 ? 'Culturais' : undefined}>
               {index === 4 ? 'Projetos ' : item.name}
             </Title>
             <Copy style={{ maxWidth: 400 }}>{item.description}</Copy>
-            <Action tone="text" arrow compact tabIndex={selected ? undefined : -1} focusable={selected}
+            <Action tone="text" arrow compact disabled={!selected} tabIndex={selected ? undefined : -1} focusable={selected}
               href={index === 0 ? academy() : '#' + item.id} onPress={index === 0 ? undefined : go(item.id)}>
               {index === 0 ? 'Entrar na Academia' : 'Ver ' + item.name}
             </Action>

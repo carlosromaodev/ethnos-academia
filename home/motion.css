@@ -28,6 +28,10 @@
 [data-motion-enabled="yes"] [data-motion="deck-copy"] {
   transition: opacity .55s ease, transform .7s cubic-bezier(.2,.8,.2,1), filter .55s ease;
 }
+[data-motion="deck-copy"][data-current="no"],
+[data-motion="deck-copy"][data-current="no"] * {
+  pointer-events: none !important;
+}
 [data-motion-enabled="yes"] [data-deck-stage] {
   background-color: var(--unit-tint, #F3E6E1);
   transition: background-color .7s ease;
