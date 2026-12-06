@@ -1,0 +1,12 @@
+uploads
+_gen
+*.zip
+*.dc.html
+*.jpg
+!assets/**
+.expo
+.thumbnail
+dist
+deck-stage.js
+image-slot.js
+support.js
