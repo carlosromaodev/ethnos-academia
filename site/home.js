@@ -4,8 +4,8 @@ import mobileLogic from './home-mobile-logic.js';
 import { motion } from './academia-motion.js';
 
 const oldAcademyRoute = /^(?:catalogo|entrar|registo|recuperar|verificacao|perfil|conta-criada|painel|mural|meus-cursos|certificados|colegas|pessoa-.+|conversa-.+|atividade|progresso|aula(?:\/.*)?|cursos(?:\/.*)?|comunidade(?:\/.*)?|curso(?:\/.*)?|(?:curso|programa|turma|pagamento|referencia|confirmacao|inscricao)(?:-[1-5])?)$/;
-const hash = location.hash.slice(1);
-if (oldAcademyRoute.test(hash)) location.replace('/academia.html#' + hash);
+// Only the home is public for now: old Academia deep links just open the home.
+if (oldAcademyRoute.test(location.hash.slice(1))) history.replaceState(null, '', location.pathname);
 
 const host = document.getElementById('home');
 const narrow = matchMedia('(max-width: 720px)');

@@ -14,10 +14,10 @@
 <link rel="stylesheet" href="/fonts.css">
 <style>
 html,body{margin:0;background:#FBFAF7}
+a[data-off]{cursor:default}
 /* The mobile reference is drawn inside a phone frame: here the frame is the screen. */
 html[data-layout="mobile"],html[data-layout="mobile"] body{height:100%;overflow:hidden;background:#FBFAF7}
 [data-phone]{width:100% !important;height:100vh !important;height:100dvh !important;border-radius:0 !important;box-shadow:none !important}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
 </style>
 <script type="module" src="/home.js"></script>
 </head>
@@ -25,6 +25,6 @@ html[data-layout="mobile"],html[data-layout="mobile"] body{height:100%;overflow:
 <div id="home"></div>
 <template id="tpl-desktop">{{desktop}}</template>
 <template id="tpl-mobile">{{mobile}}</template>
-<noscript><p style="font-family:sans-serif;padding:24px">ETHNOS Angola · <a href="/academia.html">Academia</a> · geral@ethnos.ao</p></noscript>
+<noscript><p style="font-family:sans-serif;padding:24px">ETHNOS Angola · geral@ethnos.ao</p></noscript>
 </body>
 </html>
