@@ -43,9 +43,11 @@
   transform-origin: left center;
   transition: background-color .5s ease, transform .55s cubic-bezier(.2,.8,.2,1);
 }
-[data-motion-enabled="yes"] [data-deck-choice="active"] {
+[data-motion-enabled="yes"] [data-deck-social] {
   animation: ethnos-unit-flip .6s cubic-bezier(.2,.8,.2,1) both;
 }
+[data-motion-enabled="yes"] [data-deck-social][data-index="1"] { animation-delay: .07s; }
+[data-motion-enabled="yes"] [data-deck-social][data-index="2"] { animation-delay: .14s; }
 [data-motion-enabled="yes"] [data-motion="unfold"] > [data-unfold-face] {
   transform: perspective(1400px) rotateX(var(--unfold-angle, 0deg));
   transform-origin: 50% 0;
@@ -90,3 +92,5 @@
 @keyframes ethnos-unit-flip { from {transform:perspective(600px) rotateX(180deg)} to {transform:perspective(600px) rotateX(360deg)} }
 @keyframes ethnos-rec { 0%,100% {opacity:1} 50% {opacity:.25} }
 @keyframes ethnos-grain { from {transform:translateY(0)} to {transform:translateY(2px)} }
+
+[data-course-cohort] { writing-mode: vertical-rl; transform: rotate(180deg); }

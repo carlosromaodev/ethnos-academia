@@ -14,11 +14,14 @@ const paths = {
   sound: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12',
   mute: 'M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6-5 6',
   close: 'M5 5l14 14M19 5 5 19',
+  instagram: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm9 9a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm1.4-5.1h.2',
+  facebook: 'M14 22v-9h3l.5-4H14V7c0-1 .5-2 2-2h2V2h-3a5 5 0 0 0-5 5v2H7v4h3v9z',
+  linkedin: 'M4 9h4v12H4zM6 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm5 6h4v2a4 4 0 0 1 7 3v7h-4v-6a1.5 1.5 0 0 0-3 0v6h-4z',
 };
 export function Icon({ name, color = colors.ink, size = 20 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false} aria-hidden>
-      <Path d={paths[name]} fill={name === 'play' ? color : 'none'} stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
+      <Path d={paths[name]} fill={['play', 'facebook', 'linkedin'].includes(name) ? color : 'none'} stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -104,13 +107,13 @@ export function Photo({ source, style, priority = 'normal', position = 'center' 
     priority={priority} accessibilityIgnoresInvertColors accessible={false} aria-hidden />;
 }
 
-export function PhotoPanel({ source, children, style, position, parallax, shades = ['transparent', 'rgba(26,22,17,.75)'] }) {
+export function PhotoPanel({ source, children, style, position, parallax, start, end, locations, shades = ['transparent', 'rgba(26,22,17,.75)'] }) {
   return (
     <View style={[styles.photoPanel, style]}>
       <View dataSet={parallax ? { motion: 'parallax', depth: parallax } : undefined} style={StyleSheet.absoluteFill}>
         <Photo source={source} position={position} />
       </View>
-      <LinearGradient colors={shades} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={shades} start={start} end={end} locations={locations} style={StyleSheet.absoluteFill} />
       {children}
     </View>
   );

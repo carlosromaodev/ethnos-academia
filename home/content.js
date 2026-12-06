@@ -19,6 +19,13 @@ export const hasWhatsApp = /^244\d{9}$/.test(phone || '');
 export const contact = (subject = 'Pedido de serviço ETHNOS') =>
   hasWhatsApp ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent(subject) : mail(subject);
 
+export const channels = [
+  { name: 'Instagram', icon: 'instagram', href: process.env.EXPO_PUBLIC_ETHNOS_INSTAGRAM },
+  { name: 'Facebook', icon: 'facebook', href: process.env.EXPO_PUBLIC_ETHNOS_FACEBOOK },
+  { name: 'LinkedIn', icon: 'linkedin', href: process.env.EXPO_PUBLIC_ETHNOS_LINKEDIN },
+  { name: 'YouTube', href: process.env.EXPO_PUBLIC_ETHNOS_YOUTUBE },
+];
+
 export const units = [
   { id: 'academia', name: 'Academia', description: 'Cursos online, presenciais e híbridos.',
     color: colors.red, tint: '#F3E6E1', foreground: colors.paper, image: require('../assets/home-u1.jpg') },

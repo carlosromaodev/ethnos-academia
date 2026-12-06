@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useEvent } from 'expo';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useVideoPlayer, VideoView } from 'expo-video';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, fonts } from './content';
 import { Icon, Label, Photo, clamp } from './ui';
+import useFilmPlayer from './useFilmPlayer';
 
 const web = Platform.OS === 'web';
 const time = seconds => {
@@ -15,31 +14,23 @@ const time = seconds => {
 const PlayButton = ({ item, playing, onPress, floating }) => (
   <Pressable accessibilityRole="button" accessibilityLabel={(playing ? 'Pausar ' : 'Reproduzir ') + item.title}
     onPress={onPress} style={[styles.control, floating && styles.centerPlay]}>
-    <Icon name={playing ? 'pause' : 'play'} color={colors.paper} size={17} />
+    <Icon name={playing ? 'pause' : 'play'} color={floating ? colors.paper : colors.ink} size={17} />
   </Pressable>
 );
 
 function RunningVideo({ item, visible, requested, reduced, audible, onSound, featured, detail }) {
   const [manual, setManual] = useState(requested);
-  const [hasFrame, setHasFrame] = useState(false);
   const trackWidth = useRef(0);
-  const player = useVideoPlayer(item.video, instance => {
-    instance.muted = true;
-    instance.loop = true;
-    instance.timeUpdateEventInterval = .2;
-  });
-  const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
-  const { status } = useEvent(player, 'statusChange', { status: player.status });
-  const { currentTime } = useEvent(player, 'timeUpdate', { currentTime: 0 });
-  const duration = Number.isFinite(player.duration) ? player.duration : 0;
+  const { controls, status, hasFrame, media, isPlaying, currentTime, duration: mediaDuration } = useFilmPlayer(item.video);
+  const duration = Number.isFinite(mediaDuration) ? mediaDuration : 0;
   const fraction = duration > 0 ? clamp(currentTime / duration) : 0;
   const wantsPlayback = visible && (manual ?? !reduced) && !detail;
 
   useEffect(() => {
-    if (wantsPlayback) player.play();
-    else player.pause();
-  }, [player, wantsPlayback]);
-  useEffect(() => { player.muted = !audible || !visible || !!detail; }, [player, audible, visible, detail]);
+    if (wantsPlayback) controls.play();
+    else controls.pause();
+  }, [controls, wantsPlayback]);
+  useEffect(() => { controls.mute(!audible || !visible || !!detail); }, [controls, audible, visible, detail]);
   useEffect(() => {
     if (!visible && audible) onSound(false);
   }, [visible, audible]);
@@ -48,22 +39,20 @@ function RunningVideo({ item, visible, requested, reduced, audible, onSound, fea
     const next = !isPlaying;
     setManual(next);
     if (status === 'error') {
-      setHasFrame(false);
-      player.replaceAsync(item.video).then(() => player.play()).catch(() => {});
+      controls.retry();
     } else if (next) {
-      player.play();
+      controls.play();
     } else {
-      player.pause();
+      controls.pause();
     }
   }
   function seek(seconds) {
-    if (duration > 0) player.currentTime = Math.max(0, Math.min(duration, seconds));
+    if (duration > 0) controls.seek(Math.max(0, Math.min(duration, seconds)));
   }
 
   return (
     <>
-      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false}
-        playsInline onFirstFrameRender={() => setHasFrame(true)} />
+      {media}
       {!hasFrame && <View pointerEvents="none" style={StyleSheet.absoluteFill}><Photo source={item.image} priority="high" /></View>}
       <LinearGradient pointerEvents="none" colors={['#1A161169', 'transparent', '#1A1611DD']} locations={[0, .38, 1]} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" dataSet={{ videoGrain: 1 }} style={styles.grain} aria-hidden />
@@ -101,7 +90,7 @@ function RunningVideo({ item, visible, requested, reduced, audible, onSound, fea
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={(audible ? 'Silenciar ' : 'Ativar som de ') + item.title}
           accessibilityState={{ selected: audible }}
-          onPress={() => { onSound(!audible); if (!audible) { player.muted = false; setManual(true); player.play(); } }}
+          onPress={() => { onSound(!audible); if (!audible) { controls.mute(false); setManual(true); controls.play(); } }}
           style={[styles.sound, audible && { backgroundColor: colors.gold }]}>
           <Icon name={audible ? 'sound' : 'mute'} color={audible ? colors.ink : colors.paper} size={16} />
           <Text style={{ color: audible ? colors.ink : colors.paper, fontFamily: fonts.medium, fontSize: 12 }}>
@@ -113,7 +102,7 @@ function RunningVideo({ item, visible, requested, reduced, audible, onSound, fea
   );
 }
 
-export default function MotionFilm({ item, visible: sectionVisible, reduced, audible, onSound, featured, detail, fill }) {
+export default function MotionFilm({ item, visible: sectionVisible, reduced, audible, onSound, featured, detail, fill, aspect }) {
   const frame = useRef(null);
   const [inView, setInView] = useState(false);
   const [requested, setRequested] = useState(false);
@@ -136,7 +125,7 @@ export default function MotionFilm({ item, visible: sectionVisible, reduced, aud
   useEffect(() => { if (playing) setLoaded(true); }, [playing]);
 
   return (
-    <View ref={frame} style={[styles.frame, fill ? StyleSheet.absoluteFill : { aspectRatio: featured ? 2.1 : 1.72 }]}>
+    <View ref={frame} style={[styles.frame, fill ? StyleSheet.absoluteFill : { aspectRatio: aspect || (featured ? 2.1 : 1.72) }]}>
       {playing ? <RunningVideo item={item} visible={visible || (requested && !loaded)} requested={requested ? true : null}
         reduced={reduced} audible={audible} onSound={onSound} featured={featured} detail={detail} /> : <>
         <Photo source={item.image} style={StyleSheet.absoluteFill} />
@@ -157,7 +146,7 @@ const styles = StyleSheet.create({
   trackGroup: { position: 'absolute', bottom: 6, left: 6, right: 6, flexDirection: 'row', alignItems: 'center',
     gap: 6, paddingHorizontal: 4, backgroundColor: '#1A1611B5' },
   featuredTrack: { bottom: 8, left: 9, right: 9 },
-  control: { width: 42, height: 44, justifyContent: 'center', alignItems: 'center' },
+  control: { width: 34, height: 36, backgroundColor: colors.paper, justifyContent: 'center', alignItems: 'center' },
   centerPlay: { position: 'absolute', top: '50%', left: '50%', borderRadius: 22, borderWidth: 1,
     borderColor: colors.paper, backgroundColor: '#1A1611A4', transform: [{ translateX: -21 }, { translateY: -22 }] },
   progressGroup: { flex: 1, minWidth: 0 },

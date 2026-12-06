@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { academy, colors, contact, fonts, hasWhatsApp, units } from './content';
-import { Action, Brand, Copy, Enter, Label, Photo, Section, Symbol, Title, interpolate, smooth } from './ui';
+import { academy, channels, colors, contact, fonts, hasWhatsApp, units } from './content';
+import { Action, Brand, Copy, Enter, Icon, Label, Photo, Section, Symbol, Title, interpolate, smooth } from './ui';
 
 const web = Platform.OS === 'web';
 
@@ -169,9 +169,18 @@ function DeckCard({ unit, index, value, size, reduced, active }) {
   );
 }
 
-export function UnitsScene({ mobile, inset, width, height, value, reduced, active, select, go }) {
+export function UnitsScene({ mobile, inset, width, height, value, reduced, active, go }) {
   const unit = units[active];
-  const size = Math.min(width * (mobile ? .64 : .32), height * (mobile ? .43 : .58), mobile ? 250 : 400);
+  const size = Math.min(width * (mobile ? .64 : .32), height * (mobile ? .42 : .58), mobile ? 250 : 400);
+  const socials = <View style={[styles.row, { gap: 10 }]}>{channels.slice(0, 3).map((channel, index) => {
+    const tile = { width: 52, height: 52, backgroundColor: unit.color, alignItems: 'center', justifyContent: 'center',
+      borderWidth: active === 4 ? 2 : 0, borderColor: colors.ink };
+    const props = { dataSet: { deckSocial: 1, index }, style: tile };
+    const icon = <Icon name={channel.icon} color={unit.foreground} size={19} />;
+    return channel.href
+      ? <Action key={unit.id + channel.name} {...props} href={channel.href} label={channel.name} custom>{icon}</Action>
+      : <View key={unit.id + channel.name} {...props} aria-hidden accessibilityElementsHidden>{icon}</View>;
+  })}</View>;
   const symbolSize = mobile ? 34 : 56;
   const meter = (
     <View style={[styles.row, { alignItems: 'center', gap: 12 }]}>
@@ -188,12 +197,13 @@ export function UnitsScene({ mobile, inset, width, height, value, reduced, activ
       <Label>05</Label>
     </View>
   );
-  const show = <View dataSet={{ motionCamera: 'deck' }} style={[styles.markHolder, mobile ? { flexGrow: 1 } : { flex: 1 }]}>
+  const show = <View dataSet={{ motionCamera: 'deck' }} style={[styles.markHolder, mobile ? { flexGrow: 1, gap: 16 } : { flex: 1 }]}>
     <View dataSet={{ motion: 'deck' }} style={{ width: size, height: size * 1.22 }}>
       {[...units].reverse().map((u, i) => (
         <DeckCard key={u.id} unit={u} index={4 - i} value={value} size={size} reduced={reduced} active={u.id === unit.id} />
       ))}
     </View>
+    {mobile && socials}
   </View>;
   const copy = (
     <View>
@@ -220,18 +230,8 @@ export function UnitsScene({ mobile, inset, width, height, value, reduced, activ
   return (
     <Animated.View dataSet={{ deckStage: 1 }} style={{ flex: 1, backgroundColor: reduced ? unit.tint : web ? undefined : interpolate(value, [0, 1, 2, 3, 4], units.map(item => item.tint)) }}>
       <Section inset={inset} style={[styles.unitsStage, mobile ? { gap: 12 } : { flexDirection: 'row', gap: 66 }]}>
-        {mobile ? <>{meter}{show}{copy}</> : <View style={{ flex: 1, gap: 28, maxWidth: 480, justifyContent: 'center' }}>{meter}{copy}</View>}
+        {mobile ? <>{meter}{show}{copy}</> : <View style={{ flex: 1, gap: 28, maxWidth: 480, justifyContent: 'center' }}>{meter}{copy}{socials}</View>}
         {!mobile && show}
-        <View accessibilityRole="toolbar" accessibilityLabel="Selecionar unidade"
-          style={[styles.row, { gap: 5 }, !mobile && { position: 'absolute', left: inset, bottom: 22 }]}>
-          {units.map((item, i) => (
-            <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={'Mostrar ' + item.name}
-              accessibilityState={{ selected: i === active }} onPress={() => select(i)}
-              style={[styles.deckControl, { borderColor: i === active ? colors.ink : 'transparent' }]}>
-              <View dataSet={{ deckChoice: i === active ? 'active' : 'idle' }} style={{ backgroundColor: item.color, padding: 4 }}><Symbol size={19} unit={item} color={item.foreground} /></View>
-            </Pressable>
-          ))}
-        </View>
       </Section>
     </Animated.View>
   );
@@ -276,6 +276,5 @@ const styles = StyleSheet.create({
   deckIndex: { fontFamily: fonts.mono, fontSize: 11, color: web ? undefined : colors.ink },
   deckBadge: { position: 'absolute', right: 10, top: 10, backgroundColor: 'rgba(26,22,17,.62)',
     letterSpacing: 0, paddingHorizontal: 6, paddingVertical: 2 },
-  deckControl: { height: 42, width: 36, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   manifesto: { flex: 1, justifyContent: 'center', maxWidth: 1110 },
 });

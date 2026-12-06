@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { academy, cases, colors, contact, courses, email, events, feature, films, fonts, hasWhatsApp, mail, project, studies, units } from './content';
+import { academy, cases, channels, colors, contact, courses, email, events, feature, films, fonts, hasWhatsApp, mail, project, studies, units } from './content';
 import { BlockMark } from './Scenes';
 import MotionFilm from './MotionFilm';
-import { Action, Brand, Copy, Label, Photo, PhotoPanel, Section, Title } from './ui';
+import { Action, Brand, Copy, Label, Photo, PhotoPanel, Section, Symbol, Title } from './ui';
 
 const web = Platform.OS === 'web';
 
@@ -15,9 +15,9 @@ function Reveal({ index, tilt, children, style }) {
   </View>;
 }
 
-function Rail({ mobile, inset, items, render, tilt = false }) {
+function Rail({ mobile, inset, items, render, tilt = false, cardWidth = 282 }) {
   const cards = items.map((item, index) => (
-    <Reveal key={item.title} index={index} tilt={tilt} style={mobile ? { width: 264 } : { flex: 1, minWidth: 0 }}>
+    <Reveal key={item.title} index={index} tilt={tilt} style={mobile ? { width: cardWidth } : { flex: 1, minWidth: 0 }}>
       {render(item)}
     </Reveal>
   ));
@@ -36,32 +36,58 @@ function Unfold({ children, layout, id }) {
 function UnitIntro({ index, layout, title, italic, children, photoContent }) {
   const { mobile } = layout;
   const unit = units[index];
-  const backgroundPhoto = index === 1 && !mobile;
-  const foreground = unit.foreground;
-  const heroPhoto = <PhotoPanel source={unit.image} parallax={-40}
-    shades={backgroundPhoto ? ['#233E6226', '#162840EA'] : ['transparent', 'rgba(26,22,17,.35)']}
-    style={backgroundPhoto ? StyleSheet.absoluteFill : mobile ? { aspectRatio: 1.65 } : { flex: 1.1 }}>
+  const cover = index === 1 && !mobile;
+  const imageFirst = index === 2;
+  const fadeDown = mobile || cover || index === 4;
+  const panelHeight = mobile ? 0 : index === 0 ? 480 : 440;
+  const photo = <PhotoPanel source={unit.image} parallax={-40}
+    shades={fadeDown ? ['transparent', index === 4 && !mobile ? '#EADCC380' : unit.color] : [unit.color, 'transparent']}
+    start={fadeDown ? { x: .5, y: .15 } : { x: imageFirst ? 1 : 0, y: .5 }}
+    end={fadeDown ? { x: .5, y: 1 } : { x: imageFirst ? 0 : .9, y: .5 }}
+    locations={fadeDown ? undefined : [0, imageFirst ? .64 : .56]}
+    style={cover ? StyleSheet.absoluteFill : mobile ? { aspectRatio: 1.78 } : { flex: 1 }}>
     {photoContent}
   </PhotoPanel>;
+  const headline = <>
+    <View style={[styles.panelHeader, { borderBottomColor: unit.foreground + '55' }]}>
+      <Brand size={mobile ? 30 : 40} unit={unit} onColor />
+      <Label color={unit.foreground}>0{index + 1} / 05</Label>
+    </View>
+    <Title color={unit.foreground} size={mobile ? 42 : 76} italic={italic} accent={index === 0 ? colors.paper : colors.ink}
+      style={{ lineHeight: mobile ? 44 : 75 }}>
+      {title}
+    </Title>
+  </>;
+
   return (
     <Unfold layout={layout} id={unit.id}>
-      <View style={[styles.intro, { backgroundColor: unit.color, minHeight: mobile ? 0 : index === 0 ? 475 : 440 },
+      <View style={[styles.intro, { backgroundColor: unit.color, minHeight: panelHeight },
         index === 4 && { borderColor: colors.ink, borderWidth: mobile ? 2 : 3 }, mobile && { flexDirection: 'column' }]}>
-        {(mobile || backgroundPhoto) && heroPhoto}
-        <View style={[styles.introCopy, { padding: mobile ? 17 : 36 }, !mobile && { flex: 1 },
-          backgroundPhoto && { justifyContent: 'flex-end', maxWidth: 605 }]}>
-          <View style={[styles.row, { alignItems: 'center', justifyContent: 'space-between', gap: 8 }]}>
-            <Brand size={32} unit={unit} onColor />
-            <Label color={foreground}>0{index + 1} / 05</Label>
+        {(mobile || cover || imageFirst) && photo}
+        {cover ? (
+          <View style={[styles.introCopy, { flex: 1, flexDirection: 'row', alignItems: 'flex-end', padding: 40, gap: 24 }]}>
+            <View style={{ flex: 1, gap: 16 }}>{headline}</View>
+            <View style={{ flex: 1, gap: 15 }}>{children}</View>
           </View>
-          <Title color={foreground} size={mobile ? 36 : 59} italic={italic}
-            accent={index === 0 ? '#F4DBC0' : colors.ink}>{title}</Title>
+        ) : <View style={[styles.introCopy, { padding: mobile ? 19 : 42 }, !mobile && { flex: 1 }]}>
+          {headline}
           {children}
-        </View>
-        {!mobile && !backgroundPhoto && heroPhoto}
+        </View>}
+        {!mobile && !cover && !imageFirst && photo}
       </View>
     </Unfold>
   );
+}
+
+function Facts({ items, color = colors.ink, mobile = false }) {
+  return <View style={[styles.facts, { borderTopColor: color + '60' }]}>
+    {items.map(([value, label], index) => (
+      <View key={value} style={[styles.fact, { borderLeftColor: color + '60', borderLeftWidth: index ? 1 : 0, paddingLeft: index ? 11 : 0 }]}>
+        <Text style={{ fontSize: value.length > 5 ? mobile ? 19 : 28 : 34, lineHeight: value.length > 5 ? mobile ? 22 : 31 : 35, color, fontFamily: fonts.medium }}>{value}</Text>
+        <Label color={color} style={{ letterSpacing: .2, lineHeight: 13 }}>{label}</Label>
+      </View>
+    ))}
+  </View>;
 }
 
 function BodySection({ id, layout, bind, children, background }) {
@@ -99,65 +125,95 @@ function CourseCountdown({ starts }) {
   </View>;
 }
 
-function CourseCard({ item }) {
+function CourseCard({ item, mobile }) {
+  const [day, month] = item.date.split(' ');
   return (
-    <View style={styles.card}>
-      <View style={[styles.spread, { backgroundColor: colors.red, padding: 11, alignItems: 'center' }]}>
-        <Label color={colors.paper} style={styles.date}>{item.date}</Label><Label color={colors.paper}>{item.cohort}</Label>
+    <View style={[styles.card, { flexDirection: 'row' }]}>
+      <View style={[styles.courseDate, { width: mobile ? 48 : 64 }]}>
+        <View style={{ alignItems: 'center', gap: 4 }}>
+          <Text style={[styles.date, { color: colors.paper, fontSize: mobile ? 25 : 32, lineHeight: mobile ? 27 : 34 }]}>{day}</Text>
+          <Label color={colors.paper}>{month}</Label>
+        </View>
+        <Text style={styles.courseCaption} dataSet={{ courseCohort: 1 }}>
+          {mobile ? item.cohort.split(' · ')[0] : item.cohort}
+        </Text>
       </View>
-      <Photo source={item.image} style={{ height: 125 }} />
-      <View style={[styles.cardBody, { flex: 1 }]}>
-        <Label color={colors.red}>{item.format}</Label>
-        <Title size={24} level={3}>{item.title}</Title>
-        <View style={[styles.row, { alignItems: 'center', gap: 9, marginTop: 'auto' }]}>
-          <Photo source={item.avatar} style={{ width: 34, height: 34, borderRadius: 17 }} />
-          <View style={{ flex: 1 }}>
-            <Copy color={colors.ink} style={styles.compactText}>{item.teacher}</Copy>
-            <Copy style={styles.compactText}>{item.schedule}</Copy>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <View style={{ height: mobile ? 125 : 150 }}>
+          <Photo source={item.image} />
+          <Label color={colors.ink} style={styles.courseBadge}>{item.format}</Label>
+        </View>
+        <View style={[styles.cardBody, { flex: 1 }]}>
+          <Title size={mobile ? 18 : 21} level={3}>{item.title}</Title>
+          <View style={[styles.row, { alignItems: 'center', gap: 9, marginTop: 'auto' }]}>
+            <Photo source={item.avatar} style={{ width: mobile ? 26 : 30, height: mobile ? 26 : 30 }} />
+            <View style={{ flex: 1 }}>
+              <Copy color={colors.ink} style={styles.compactText}>{item.teacher}</Copy>
+              <Label style={{ fontSize: 10, letterSpacing: .15 }}>{item.schedule}</Label>
+            </View>
           </View>
+          <View style={[styles.spread, styles.divided, { alignItems: 'baseline', flexWrap: 'wrap', gap: 4 }]}>
+            <Text style={styles.price}>Kz {item.price}</Text>
+            <Label style={{ letterSpacing: 0 }}>ou 2 × {item.installment}</Label>
+          </View>
+          <View style={[styles.row, { gap: 4, flexWrap: 'wrap' }]}>
+            {['Express', 'Referência', 'Transferência'].map((tag, index) => <Label key={tag} color={colors.ink}
+              style={[styles.tag, { backgroundColor: index ? colors.neutral : colors.gold }]}>{tag}</Label>)}
+          </View>
+          <CourseCountdown starts={item.starts} />
+          <Action href={academy(item.route)} tone="red" arrow compact style={styles.full}>Inscrever</Action>
         </View>
-        <View style={styles.divided}>
-          <Text style={styles.price}>Kz {item.price}</Text>
-          <Copy style={styles.compactText}>ou 2 × {item.installment}</Copy>
-        </View>
-        <Tags>{['Express', 'Referência', 'Transferência']}</Tags>
-        <CourseCountdown starts={item.starts} />
-        <Action href={academy(item.route)} tone="red" arrow compact style={styles.full}>Inscrever</Action>
       </View>
     </View>
   );
 }
 
 function ArticleCard({ item, open, color }) {
+  const research = color === colors.blue;
+  const body = <View style={[styles.cardBody, { flex: 1, justifyContent: 'space-between' }]}>
+    <View style={[styles.spread, { alignItems: 'center' }]}>
+      <Label color={colors.ink} style={{ backgroundColor: colors.paper, paddingHorizontal: 5 }}>{item.label}</Label>
+      {!research && <Label color={colors.paper}>{item.meta}</Label>}
+    </View>
+    <View style={{ gap: 8 }}>
+      <Title size={25} level={3} color={colors.paper}>{item.title}</Title>
+      <View style={[styles.spread, { alignItems: 'center' }]}>
+        <Label color={colors.paper}>{research ? item.meta : ''}</Label>
+        <Copy color={colors.paper} style={styles.compactText}>{research ? 'Ler estudo →' : 'Ler artigo →'}</Copy>
+      </View>
+    </View>
+  </View>;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={'Ver ' + item.title}
       onPress={() => open({ ...item, action: 'Solicitar publicação' })}
-      style={({ hovered, pressed }) => [styles.card, { opacity: pressed ? .72 : hovered ? .85 : 1 }]}>
-      <Photo source={item.image} style={{ height: 142 }} />
-      <View style={[styles.cardBody, { flex: 1 }]}>
-        <Label color={color}>{item.label}</Label>
-        <Title size={24} level={3}>{item.title}</Title>
-        <Label style={{ marginTop: 'auto' }}>{item.meta}</Label>
-        <Copy color={color} style={styles.compactText}>Ver publicação →</Copy>
-      </View>
+      style={({ hovered, pressed }) => [styles.card, { opacity: pressed ? .72 : hovered ? .92 : 1 }]}>
+      <PhotoPanel source={item.image} shades={research ? ['#233E6288', colors.blue] : ['#1A16113A', '#1A1611EC']}
+        style={{ minHeight: research ? 290 : 312 }}>{body}</PhotoPanel>
     </Pressable>
   );
 }
 
 export function Editorial({ layout, bind, open, go, detail }) {
   const [audible, setAudible] = useState(null);
-  const filmPreview = (item, featured = false, fill) => (
+  const filmPreview = (item, featured = false, fill, aspect) => (
     <MotionFilm item={item} visible={layout.filmVisible} reduced={layout.reduced} featured={featured} detail={detail}
       audible={audible === item.title} onSound={enabled => setAudible(current => enabled ? item.title : current === item.title ? null : current)}
-      fill={fill} />
+      fill={fill} aspect={aspect} />
   );
   const { mobile, inset } = layout;
   const rail = { mobile, inset };
+  const filmCard = (item, aspect) => <>
+    {filmPreview(item, false, false, aspect)}
+    <View style={[styles.spread, { gap: 5, paddingTop: 9, alignItems: 'baseline', flexWrap: 'wrap' }]}>
+      <Title size={mobile ? 20 : 24} level={3}>{item.title}</Title>
+      <Copy style={styles.compactText}>{item.meta}</Copy>
+    </View>
+  </>;
   const edge = mobile ? { marginHorizontal: -inset } : undefined;
   return (
     <>
       <BodySection id="academia" layout={layout} bind={bind}>
-        <UnitIntro index={0} layout={layout} title="Aprender em " italic="turma."
+        <UnitIntro index={0} layout={layout} title={"Aprender\n"} italic="em turma."
           photoContent={<View style={styles.photoBanner}>
             <Label color={colors.paper} style={styles.date}>13 JAN</Label>
             <View style={{ flex: 1 }}><View style={styles.spread}><Label color={colors.paper}>INSCRIÇÕES ABERTAS</Label><View dataSet={{ rec: 'playing' }} style={styles.noticeDot} /></View>
@@ -165,9 +221,9 @@ export function Editorial({ layout, bind, open, go, detail }) {
             {!mobile && <Action href={academy()} tone="light" arrow compact>Inscrever</Action>}
           </View>}>
           <Copy color={colors.paper}>Cursos online, presenciais e híbridos, com formador, colegas e certificado no fim.</Copy>
-          <Tags color={colors.paper}>{['6 cursos', '3 modalidades', '24 lugares por turma']}</Tags>
-          <View style={[styles.row, { flexWrap: 'wrap' }]}>
-            <Action href={academy()} tone="light" arrow>Ver cursos e turmas</Action>
+          <Facts color={colors.paper} items={[['6', mobile ? 'cursos' : 'cursos abertos'], ['3', 'modalidades'], ['24', mobile ? 'lugares' : 'lugares por turma']]} />
+          <View style={mobile ? undefined : [styles.row, { flexWrap: 'wrap' }]}>
+            <Action href={academy()} tone="light" icon="graduation" arrow style={mobile && styles.full}>Ver cursos e turmas</Action>
             {!mobile && <Action href={academy('entrar')} tone="whiteLine">Entrar</Action>}
           </View>
         </UnitIntro>
@@ -176,14 +232,14 @@ export function Editorial({ layout, bind, open, go, detail }) {
             <Title size={mobile ? 29 : 41} italic="turma.">Escolha a sua </Title></View>
           <Action href={academy()} tone="text" compact arrow>Ver todas</Action>
         </View></Reveal>
-        <View style={edge}><Rail {...rail} items={courses} tilt render={item => <CourseCard item={item} />} /></View>
+        <View style={edge}><Rail {...rail} items={courses} tilt render={item => <CourseCard item={item} mobile={mobile} />} /></View>
       </BodySection>
 
       <BodySection id="research" layout={layout} bind={bind}>
         <UnitIntro index={1} layout={layout} title="Research">
           <Copy color={colors.paper}>Linhas de investigação, estudos e publicações sobre sociedade e cultura em Angola.</Copy>
           <Tags color={colors.paper}>{['Cidade e mercados', 'Juventude', 'Trabalho e organizações', 'Memória']}</Tags>
-          <Action href="#publicacoes" onPress={go('publicacoes')} tone="whiteLine" arrow>Ver publicações</Action>
+          <Action href="#publicacoes" onPress={go('publicacoes')} tone="light" arrow style={mobile && styles.full}>Ver Research</Action>
         </UnitIntro>
         <View nativeID="publicacoes" onLayout={bind('publicacoes', 'research')} style={edge}>
           <Rail {...rail} items={studies} tilt render={item => <ArticleCard item={item} open={open} color={colors.blue} />} />
@@ -193,19 +249,19 @@ export function Editorial({ layout, bind, open, go, detail }) {
       <BodySection id="consulting" layout={layout} bind={bind}>
         <UnitIntro index={2} layout={layout} title="Consulting">
           <Copy color={colors.ink}>Consultoria sociocultural e inteligência cultural para empresas e instituições.</Copy>
-          <View style={styles.divided}>
+          {!mobile && <View style={styles.divided}>
             {['Diagnóstico', 'Formação de equipas', 'Avaliação de impacto'].map((name, n) => (
               <View key={name} style={styles.service}><Copy style={styles.compactText} color={colors.ink}>{name}</Copy><Label>0{n + 1}</Label></View>
             ))}
-          </View>
-          <Action href={contact('Pedido de proposta de consultoria')} tone="dark" arrow>Pedir proposta</Action>
+          </View>}
+          <Action href={contact('Pedido de proposta de consultoria')} tone="green" icon={hasWhatsApp ? 'message' : 'mail'} arrow style={mobile && styles.full}>Pedir proposta</Action>
         </UnitIntro>
         <Reveal><View style={[styles.callout, mobile && { alignItems: 'flex-start', flexDirection: 'column' }]}>
-          <View style={{ gap: 4, flexShrink: 1 }}><Label>SOLICITAR CONSULTORIA</Label>
-            <Title italic="desafio." size={mobile ? 28 : 38}>Conte-nos o </Title>
-            <Copy>Pedidos não exigem inscrição num curso.</Copy>
+          <View style={{ gap: 7, flexShrink: 1 }}><Label color={colors.gold}>SOLICITAR CONSULTORIA</Label>
+            <Title color={colors.paper} accent={colors.gold} italic="Respondemos em 48 h." size={mobile ? 29 : 39}>Conte-nos o desafio. </Title>
+            <Copy color={colors.paper} style={styles.compactText}>Pedidos não exigem inscrição num curso.</Copy>
           </View>
-          <Action href={contact('Pedido de proposta de consultoria')} tone="dark" icon={hasWhatsApp ? 'message' : 'mail'}>
+          <Action href={contact('Pedido de proposta de consultoria')} tone="green" icon={hasWhatsApp ? 'message' : 'mail'} style={mobile && styles.full}>
             {hasWhatsApp ? 'Pedir proposta no WhatsApp' : 'Pedir proposta por e-mail'}
           </Action>
         </View></Reveal>
@@ -214,7 +270,7 @@ export function Editorial({ layout, bind, open, go, detail }) {
           <Copy>Consultorias já realizadas, contadas em artigo.</Copy>
         </View></Reveal>
         <View style={edge}>
-          <Rail {...rail} items={cases} render={item => <ArticleCard item={item} open={open} color={colors.red} />} />
+          <Rail {...rail} items={cases} cardWidth={250} render={item => <ArticleCard item={item} open={open} color={colors.red} />} />
         </View>
       </BodySection>
 
@@ -227,79 +283,86 @@ export function Editorial({ layout, bind, open, go, detail }) {
               <View pointerEvents="none" style={styles.row}><Brand unit={units[3]} size={32} onColor /><Label color={colors.paper}>04 / 05</Label></View>
               <Title color={colors.paper} size={mobile ? 36 : 59}>Audiovisual</Title>
               <Copy color={colors.paper}>Documentário e registo etnográfico em vídeo.</Copy>
-              <Action href="#producoes" onPress={go('producoes')} tone="whiteLine" arrow>Ver produções</Action>
+              <Action href="#producoes" onPress={go('producoes')} tone="light" arrow style={mobile && styles.full}>Ver produções</Action>
             </View>
           </View>
         </Unfold>
         <View nativeID="producoes" onLayout={bind('producoes', 'audiovisual')} style={edge}>
-          <Rail {...rail} items={films} render={item => <>
-            {filmPreview(item)}
-            <View style={{ gap: 4, paddingTop: 11 }}><Title size={24} level={3}>{item.title}</Title>
-              <Copy style={styles.compactText}>{item.meta}</Copy></View>
-          </>} />
+          {mobile ? <Rail {...rail} items={films} render={item => filmCard(item)} /> :
+            <View style={styles.row}>
+              <Reveal style={{ flex: 1, minWidth: 0 }}>{filmCard(films[0], 1.46)}</Reveal>
+              <View style={{ flex: 1, minWidth: 0, gap: 24 }}>
+                {films.slice(1).map((item, index) => <Reveal key={item.title} index={index + 1}>{filmCard(item, 3.45)}</Reveal>)}
+              </View>
+            </View>}
         </View>
       </BodySection>
 
       <BodySection id="projetos" layout={layout} bind={bind}>
-        <UnitIntro index={4} layout={layout} title="Projetos " italic="Culturais">
+        <UnitIntro index={4} layout={layout} title={"Projetos\n"} italic="Culturais">
           <Copy>Património, memória e comunidades.</Copy>
-          <Tags>{['Mbanza Kongo · em curso', 'Benguela · arquivo', 'Luanda · memória urbana']}</Tags>
-          <Action onPress={() => open({ ...project, action: 'Contactar sobre o projeto' })} arrow>Conhecer projetos</Action>
+          <Facts mobile={mobile} items={[[mobile ? 'M. Kongo' : 'Mbanza Kongo', 'em curso'], ['Benguela', 'arquivo'], ['Luanda', 'memória urbana']]} />
+          <Action onPress={() => open({ ...project, action: 'Contactar sobre o projeto' })} tone="dark" arrow style={mobile && styles.full}>Conhecer projetos</Action>
         </UnitIntro>
-        <Reveal><PhotoPanel source={project.image} parallax={-50} style={{ minHeight: mobile ? 380 : 440 }}
-          shades={['rgba(26,22,17,.04)', 'rgba(26,22,17,.86)']}>
-          <View style={{ padding: mobile ? 21 : 38, gap: 10, maxWidth: 550 }}>
-            <Label color="#F4DBC0">{project.label}</Label>
-            <Title color={colors.paper} size={mobile ? 34 : 55}>{project.title}</Title>
-            <Copy color={colors.paper}>{project.description}</Copy>
-            <Action onPress={() => open({ ...project, action: 'Contactar sobre o projeto' })} tone="whiteLine" arrow>Ver projeto</Action>
+        <Reveal><View style={[styles.featureProject, { flexDirection: mobile ? 'column' : 'row' }]}>
+          <PhotoPanel source={project.image} parallax={-50} shades={['transparent', '#1A161122']}
+            style={mobile ? { aspectRatio: 1.56 } : { flex: 1.05, minHeight: 310 }} />
+          <View style={{ padding: mobile ? 19 : 34, gap: 10, flex: 1, justifyContent: 'center' }}>
+            <Label color={colors.red}>{project.label}</Label>
+            <Title size={mobile ? 34 : 52}>{project.title}</Title>
+            <Copy>{project.description}</Copy>
+            <Action onPress={() => open({ ...project, action: 'Contactar sobre o projeto' })} arrow>Ver projeto</Action>
           </View>
-        </PhotoPanel></Reveal>
+        </View></Reveal>
       </BodySection>
     </>
   );
 }
 
 function AgendaCard({ event, open, mobile }) {
+  const unit = units[event.unit];
+  const [day, month] = event.date.split(' ');
   return (
-    <View style={[styles.event, mobile && { flexDirection: 'column', alignItems: 'stretch', flex: 1 }]}>
-      <Photo source={event.image} style={{ width: mobile ? '100%' : 132, height: mobile ? 120 : 93 }} />
-      <View style={{ flex: 1, gap: 4, minWidth: 150 }}>
-        <Label color={colors.red}>{event.date} · {units[event.unit].name.toUpperCase()}</Label>
-        <Title size={mobile ? 22 : 30} level={3}>{event.title}</Title>
-        <Copy style={styles.compactText}>{event.meta}</Copy>
+    <View style={styles.event}>
+      <PhotoPanel source={event.image} style={{ minHeight: mobile ? 155 : 170 }}
+        shades={['transparent', unit.color]}>
+        <View style={[styles.eventDate, { backgroundColor: unit.color }]}>
+          <Text style={[styles.date, { color: unit.foreground, fontSize: mobile ? 26 : 34, lineHeight: mobile ? 30 : 37 }]}>{day}</Text>
+          <Label color={unit.foreground}>{month}</Label>
+        </View>
+        <View style={{ padding: 12 }}><Brand size={mobile ? 28 : 22} unit={unit} onColor /></View>
+      </PhotoPanel>
+      <View style={[styles.cardBody, { flex: 1 }]}>
+        <Title size={mobile ? 22 : 24} level={3}>{event.title}</Title>
+        <Copy style={[styles.compactText, { marginTop: 'auto' }]}>{event.meta}</Copy>
+        <Action tone={mobile && event.unit === 0 ? 'red' : mobile && event.unit === 3 ? 'dark' : mobile ? 'line' : 'text'}
+          style={mobile ? styles.full : { alignSelf: 'flex-end' }} compact arrow
+          onPress={() => open({ ...event, description: event.detail, label: event.date + ' · ' + event.meta,
+            action: event.href ? 'Ir para a Academia' : 'Consultar disponibilidade' })}>
+          {event.unit === 0 ? 'Inscrever' : 'Reservar lugar'}
+        </Action>
       </View>
-      <Action tone="line" compact arrow onPress={() => open({ ...event, description: event.detail,
-        label: event.date + ' · ' + event.meta, action: event.href ? 'Ir para a Academia' : 'Consultar disponibilidade' })}>
-        {event.unit === 0 ? 'Inscrever' : 'Reservar lugar'}
-      </Action>
     </View>
   );
 }
 
 export function Agenda({ layout, bind, open }) {
-  const [filter, setFilter] = useState(null);
+  const { mobile, inset } = layout;
   return (
-    <View nativeID="agenda" onLayout={bind('agenda')} style={{ backgroundColor: colors.neutral, marginTop: layout.mobile ? 36 : 10 }}>
-      <Section inset={layout.inset} style={{ paddingVertical: layout.mobile ? 43 : 88, gap: 20 }}>
-        <Label>AGENDA</Label>
-        <Title size={layout.mobile ? 36 : 62} italic="encontros.">Próximos </Title>
-        {!layout.mobile && (
-          <View style={[styles.row, { flexWrap: 'wrap' }]}>
-            {[null, 0, 1, 3].map(unit => (
-              <Action key={unit ?? 'all'} tone={unit === filter ? 'dark' : 'line'} compact
-                accessibilityState={{ selected: unit === filter }} onPress={() => setFilter(unit)}>
-                {unit === null ? 'Todos' : units[unit].name}
-              </Action>
-            ))}
-          </View>
-        )}
-        <View style={layout.mobile ? { marginHorizontal: -layout.inset } : { gap: 11 }}>
-          {layout.mobile ? <Rail mobile inset={layout.inset} items={events} render={event =>
-            <AgendaCard event={event} open={open} mobile />
-          } /> : events.filter(event => filter === null || event.unit === filter).map((event, index) => (
-            <Reveal key={event.title} index={index} tilt><AgendaCard event={event} open={open} /></Reveal>
-          ))}
+    <View nativeID="agenda" onLayout={bind('agenda')} style={{ backgroundColor: colors.neutral, marginTop: mobile ? 36 : 10 }}>
+      <Section inset={inset} style={{ paddingVertical: mobile ? 43 : 88, gap: 20 }}>
+        <Reveal><View style={[styles.spread, mobile && { flexDirection: 'column' }]}>
+          <View style={{ gap: 6 }}><Label>AGENDA</Label>
+            <Title size={mobile ? 36 : 62} italic="encontros.">Próximos </Title></View>
+          {!mobile && <View style={[styles.row, { alignItems: 'flex-end', paddingBottom: 4 }]}>
+            {units.slice(0, 4).map(unit => <View key={unit.id} style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}>
+              <View style={{ width: 8, height: 8, backgroundColor: unit.color }} />
+              <Label style={{ letterSpacing: 0 }}>{unit.name}</Label>
+            </View>)}
+          </View>}
+        </View></Reveal>
+        <View style={mobile ? { marginHorizontal: -inset } : undefined}>
+          <Rail mobile={mobile} inset={inset} items={events} cardWidth={290} tilt render={event => <AgendaCard event={event} open={open} mobile={mobile} />} />
         </View>
       </Section>
     </View>
@@ -376,23 +439,34 @@ export function Footer({ layout, bind, go, reduced, visible }) {
   return (
     <View nativeID="contacto" onLayout={bind('contacto')} style={{ backgroundColor: colors.ink, overflow: 'hidden' }}>
       <Section inset={inset} style={{ paddingTop: mobile ? 52 : 95, gap: mobile ? 32 : 55 }}>
-        <View style={[styles.spread, mobile && { flexDirection: 'column', gap: 24 }]}><View style={{ gap: 13, flex: 1 }}>
-          <Label color={colors.sand}>CONTACTO</Label>
-          <Title color={colors.paper} accent="#E3AD82" size={mobile ? 48 : 80} italic="connosco.">Trabalhe </Title>
-          <Copy color="#E1D6C7">Pedidos às unidades não exigem inscrição num curso.</Copy>
-          <View style={[styles.row, { flexWrap: 'wrap' }]}>
-            <Action href={contact()} tone="green" icon={hasWhatsApp ? 'message' : 'mail'} arrow>{hasWhatsApp ? 'Falar no WhatsApp' : 'Pedir um serviço'}</Action>
-            <Action href={academy()} tone="whiteLine">Explorar cursos</Action>
+        <View style={[styles.spread, mobile && { flexDirection: 'column', gap: 24 }]}>
+          <View style={{ gap: 12, flex: 1 }}>
+            <Label color={colors.gold}>CONTACTO</Label>
+            <Title color={colors.paper} accent={colors.gold} size={mobile ? 43 : 86} italic="connosco.">{mobile ? 'Trabalhe ' : 'Trabalhe\n'}</Title>
+            <Copy color="#E1D6C7">Pedidos às unidades não exigem inscrição num curso.</Copy>
+            {!mobile && <View style={[styles.row, { flexWrap: 'wrap' }]}>
+              <Action href={contact()} tone="green" icon={hasWhatsApp ? 'message' : 'mail'} arrow>{hasWhatsApp ? 'Falar no WhatsApp' : 'Pedir um serviço'}</Action>
+              <Action href={academy()} tone="whiteLine">Explorar cursos</Action>
+            </View>}
           </View>
+          <View dataSet={{ motionCamera: 'footer' }} style={{ alignSelf: 'center', marginHorizontal: mobile ? 0 : 32 }}>
+            <BlockMark size={mobile ? 150 : 180} mobile={mobile} progress={stationary} reduced={reduced} footer />
+          </View>
+          {mobile && <View style={{ gap: 8 }}>
+            <Action href={contact()} tone="green" icon={hasWhatsApp ? 'message' : 'mail'} style={styles.full}>
+              {hasWhatsApp ? 'Falar no WhatsApp' : 'Pedir um serviço'}
+            </Action>
+            <Action href={academy()} tone="whiteLine" style={styles.full}>Explorar cursos</Action>
+          </View>}
         </View>
-        <View dataSet={{ motionCamera: 'footer' }} style={{ alignSelf: 'center', marginHorizontal: mobile ? 0 : 32 }}>
-          <BlockMark size={mobile ? 150 : 180} mobile={mobile} progress={stationary} reduced={reduced} footer />
-        </View></View>
         <View style={[styles.footerGrid, mobile && { flexWrap: 'wrap', gap: 24 }]}>
           <View style={styles.footerColumn}>
             <Label color={colors.sand}>UNIDADES</Label>
-            {units.map(unit => <Action key={unit.id} href={unit.id === 'academia' ? academy() : '#' + unit.id}
-              onPress={unit.id === 'academia' ? undefined : go(unit.id)} tone="whiteText" compact>{unit.name}</Action>)}
+            {units.map(unit => <View key={unit.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+              <Symbol size={14} unit={unit} />
+              <Action href={unit.id === 'academia' ? academy() : '#' + unit.id}
+                onPress={unit.id === 'academia' ? undefined : go(unit.id)} tone="whiteText" compact>{unit.name}</Action>
+            </View>)}
           </View>
           <View style={styles.footerColumn}>
             <Label color={colors.sand}>CONTACTOS</Label>
@@ -400,12 +474,19 @@ export function Footer({ layout, bind, go, reduced, visible }) {
             <Copy color={colors.paper} style={styles.compactText}>Luanda, Angola</Copy>
             <Copy color="#E1D6C7" style={styles.compactText}>Seg a sex · 9:00–18:00</Copy>
           </View>
-          <Newsletter />
+          {!mobile && <View style={styles.footerColumn}>
+            <Label color={colors.sand}>SEGUIR</Label>
+            {channels.map(channel => channel.href
+              ? <Action key={channel.name} href={channel.href} tone="whiteText" compact arrow="↗">{channel.name}</Action>
+              : <Copy key={channel.name} color="#E1D6C7" style={styles.compactText}>{channel.name}</Copy>)}
+          </View>}
+          {!mobile && <Newsletter />}
         </View>
+        {mobile && <Newsletter />}
       </Section>
       <Ribbon mobile={mobile} reduced={reduced} visible={visible} width={width} />
       <Section inset={inset} style={[styles.spread, { alignItems: 'center', flexWrap: 'wrap', paddingVertical: 12 }]}>
-        <Label color={colors.sand}>© 2026 ETHNOS Angola</Label>
+        <Brand size={mobile ? 24 : 30} onColor /><Label color={colors.sand}>© 2026 ETHNOS Angola</Label>
         <Action href="#inicio" onPress={go('inicio')} compact arrow="↑" tone="whiteText">Voltar ao topo</Action>
       </Section>
     </View>
@@ -416,10 +497,18 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 12 },
   spread: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
   intro: { flexDirection: 'row', alignItems: 'stretch', position: 'relative', overflow: 'hidden' },
+  featureProject: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    paddingBottom: 12, borderBottomWidth: 1 },
+  facts: { flexDirection: 'row', borderTopWidth: 1, paddingTop: 8 },
+  fact: { flex: 1, minWidth: 0, paddingRight: 7, gap: 5 },
   introCopy: { justifyContent: 'center', gap: 15, minWidth: 0 },
   tag: { borderWidth: 1, borderColor: colors.line, paddingHorizontal: 7, paddingVertical: 3, letterSpacing: 0, fontSize: 10 },
   compactText: { fontSize: 14, lineHeight: 20 },
   card: { flex: 1, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  courseDate: { backgroundColor: colors.red, paddingVertical: 11, justifyContent: 'space-between', alignItems: 'center' },
+  courseCaption: { color: '#F0D9D3', fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.5, padding: 4 },
+  courseBadge: { position: 'absolute', top: 10, left: 10, backgroundColor: colors.paper, paddingHorizontal: 6, paddingVertical: 3, letterSpacing: .2 },
   cardBody: { padding: 13, gap: 9 },
   full: { alignSelf: 'stretch' },
   date: { fontFamily: fonts.medium, fontSize: 21, lineHeight: 23, letterSpacing: -.6 },
@@ -429,9 +518,9 @@ const styles = StyleSheet.create({
   price: { fontFamily: fonts.medium, fontSize: 22, color: colors.ink },
   service: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
   callout: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    gap: 15, padding: 21, backgroundColor: '#F3EAD8', borderLeftColor: colors.gold, borderLeftWidth: 5 },
-  event: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper,
-    flexDirection: 'row', gap: 13, alignItems: 'center', padding: 9 },
+    gap: 15, padding: 21, backgroundColor: colors.ink },
+  event: { flex: 1, backgroundColor: colors.paper, boxShadow: '0 16px 26px -18px #1A16113B' },
+  eventDate: { position: 'absolute', top: 0, left: 0, minWidth: 53, padding: 9, alignItems: 'center' },
   footerGrid: { flexDirection: 'row', justifyContent: 'space-between', gap: 32, paddingTop: 20, borderTopWidth: 1, borderTopColor: '#4A4036' },
   footerColumn: { flex: 1, minWidth: 122, gap: 6 },
   input: { fontFamily: fonts.regular, fontSize: 16, color: colors.paper,

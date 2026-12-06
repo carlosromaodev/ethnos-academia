@@ -62,7 +62,8 @@ function Header({ mobile, inset, height, safe, progress, go }) {
         </Pressable>
         <View style={[styles.headerNav, { gap: mobile ? 5 : 22 }]} accessibilityRole="navigation">
           {!mobile && nav.map(([label, id]) => <Action key={id} href={'#' + id} onPress={go(id)} tone="text" compact>{label}</Action>)}
-          <Action href={academy(mobile ? 'catalogo' : 'entrar')} tone="red" compact icon="graduation" badge={!mobile ? 'Entrar' : undefined}>Academia</Action>
+          <Action href={academy(mobile ? 'catalogo' : 'entrar')} tone="red" compact icon="graduation" hitSlop={mobile ? { top: 5, bottom: 5 } : undefined}
+            style={mobile ? { height: 35, minHeight: 35, paddingVertical: 0 } : undefined} badge={!mobile ? 'Entrar' : undefined}>Academia</Action>
           {mobile && <Pressable ref={trigger} accessibilityRole="button" accessibilityLabel={menu ? 'Fechar menu' : 'Abrir menu'}
             accessibilityState={{ expanded: menu }} onPress={() => setMenu(value => !value)} style={styles.menuButton}>
             {menu ? <Icon name="close" /> : [colors.red, colors.blue, colors.gold].map((color, i) =>
@@ -115,9 +116,7 @@ function Home() {
   const { width, height } = useWindowDimensions();
   const safe = useSafeAreaInsets();
   const mobile = width < 790;
-  const systemReduced = useReducedMotion();
-  const [motionOverride, setMotionOverride] = useState(false);
-  const reduced = systemReduced && !motionOverride;
+  const reduced = useReducedMotion();
   const headerHeight = mobile ? 56 : 64;
   const inset = mobile ? Math.max(17, safe.left, safe.right) : Math.max(28, Math.min(48, width * .04));
   const viewport = height - headerHeight - safe.top;
@@ -218,11 +217,6 @@ function Home() {
     }
   }
 
-  function select(index) {
-    if (reduced) updateActive(index, true);
-    else scrollRef.current?.scrollTo({ y: deckStart + ((index + .2) / 4.4) * deckDistance, animated: true });
-  }
-
   const heroProgress = interpolate(scroll, [0, Math.max(1, heroDistance)], [0, 1]);
   const unitProgress = interpolate(scroll, [deckStart, deckStart + Math.max(1, deckDistance)], [0, 4]);
   const manifestoProgress = interpolate(scroll, [manifestoStart, manifestoStart + Math.max(1, manifestoDistance)], [0, 1]);
@@ -267,7 +261,7 @@ function Home() {
         </Scene>
         <Scene id="unidades" scroll={scroll} start={deckStart} height={unitsHeight} distance={deckDistance}>
           <UnitsScene {...layout} width={width} height={unitsHeight} value={unitProgress} reduced={reduced}
-            active={active} select={select} go={go} />
+            active={active} go={go} />
         </Scene>
         <Scene id="manifesto" scroll={scroll} start={manifestoStart} height={manifestoHeight} distance={manifestoDistance}>
           <Manifesto {...layout} width={width} progress={manifestoProgress} reduced={reduced} />
@@ -298,10 +292,6 @@ function Home() {
           </View>
         </Action>
       )}
-      {systemReduced && <Action label={reduced ? 'Ativar animações do protótipo' : 'Repor a preferência de movimento do sistema'}
-        onPress={() => setMotionOverride(value => !value)} compact tone="light" style={styles.motionPreference}>
-        {reduced ? 'Ver animações' : 'Reduzir movimento'}
-      </Action>}
       {detail && <Detail item={detail} reduced={reduced} dismiss={() => setDetail(null)} />}
     </View>
   );
@@ -337,8 +327,6 @@ const styles = StyleSheet.create({
   morphFull: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   morphText: { color: '#06301A', fontFamily: fonts.medium, fontSize: 15 },
   morphIcon: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', opacity: 0 },
-  motionPreference: { position: 'absolute', left: 17, bottom: 17, zIndex: 21,
-    boxShadow: '0 6px 18px -7px #1A16115C' },
   scrim: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#1A1611BB', padding: 15 },
   dialog: { width: '100%', maxWidth: 720, maxHeight: '88%', padding: 17, backgroundColor: colors.paper,
     gap: 11, boxShadow: '0 20px 65px -30px #1A1611' },
