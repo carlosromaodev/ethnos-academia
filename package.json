@@ -6,7 +6,7 @@
   "scripts": {
     "start": "expo start",
     "web": "expo start --web",
-    "build": "expo export --platform web && node build.cjs"
+    "build": "node build.cjs"
   },
   "dependencies": {
     "@expo-google-fonts/geist": "^0.4.0",

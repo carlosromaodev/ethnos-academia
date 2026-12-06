@@ -1,16 +1,33 @@
+// Builds the static site into dist/: the home exported from the Claude Design reference
+// (site/) plus the Academia pages that were already static.
 const fs = require('node:fs');
+const path = require('node:path');
+
+fs.rmSync('dist', { recursive: true, force: true });
+fs.mkdirSync('dist', { recursive: true });
 
 for (const name of ['assets', 'legacy', 'interface.js', 'community.js', 'programmes.js', 'access.js', 'interface.css', 'tipografia.css']) {
-  fs.cpSync(name, 'dist/' + name, { recursive: true, filter: (source) => source !== require('node:path').join('assets', 'home') });
+  fs.cpSync(name, 'dist/' + name, { recursive: true });
 }
 fs.copyFileSync('index.html', 'dist/academia.html');
 
-const home = 'dist/index.html';
-const description = 'Formação, investigação e cultura, a partir de Angola. Conheça as cinco unidades da ETHNOS.';
-fs.writeFileSync(home, fs.readFileSync(home, 'utf8')
-  .replace(/<html(?:\s[^>]*)?>/, '<html lang="pt-AO">')
-  .replace('</head>', '<meta name="description" content="' + description + '" />\n' +
-    '<meta property="og:title" content="ETHNOS Angola" />\n' +
-    '<meta property="og:description" content="' + description + '" />\n' +
-    '<meta name="theme-color" content="#FBFAF7" />\n' +
-    '<style>@media (min-width:790px){#home-title{text-wrap:balance}}</style>\n</head>'));
+// Same font files the reference loads from Google Fonts, self-hosted (tools/fetch-fonts.cjs).
+fs.cpSync('site/fonts', 'dist/fonts', { recursive: true });
+fs.copyFileSync('site/fonts.css', 'dist/fonts.css');
+
+for (const name of ['home.js', 'home-desktop-logic.js', 'home-mobile-logic.js', 'academia-motion.js']) {
+  fs.copyFileSync(path.join('site', name), path.join('dist', name));
+}
+
+// WhatsApp links need a real number (244 + 9 digits); without one they fall back to e-mail.
+const phone = process.env.EXPO_PUBLIC_WHATSAPP_NUMBER || process.env.WHATSAPP_NUMBER || '';
+const contact = text => /^244\d{9}$/.test(phone)
+  ? 'https://wa.me/' + phone + (text ? '?text=' + text : '')
+  : 'mailto:geral@ethnos.ao?subject=' + encodeURIComponent('Pedido de serviço ETHNOS') + (text ? '&amp;body=' + text : '');
+const fill = html => html.replace(/\{\{whatsapp(?::([^}]*))?\}\}/g, (all, text) => contact(text));
+
+const page = fs.readFileSync('site/index.template.html', 'utf8')
+  .replace('{{desktop}}', () => fill(fs.readFileSync('site/home-desktop.html', 'utf8')))
+  .replace('{{mobile}}', () => fill(fs.readFileSync('site/home-mobile.html', 'utf8')));
+fs.writeFileSync('dist/index.html', page);
+console.log('dist ready', (page.length / 1024).toFixed(0) + ' KB home');
