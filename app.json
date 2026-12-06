@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "ETHNOS Angola",
+    "slug": "ethnos-angola",
+    "version": "1.0.0",
+    "scheme": "ethnos",
+    "icon": "./assets/ethnos-simbolo.png",
+    "userInterfaceStyle": "light",
+    "ios": { "bundleIdentifier": "ao.ethnos.app" },
+    "android": { "package": "ao.ethnos.app" },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/ethnos-simbolo.png" }
+  }
+}

@@ -1,1 +1,28 @@
-{"private":true,"scripts":{"build":"node build.cjs"}}
+{
+  "name": "ethnos-angola",
+  "version": "1.0.0",
+  "private": true,
+  "main": "home/index.js",
+  "scripts": {
+    "start": "expo start",
+    "web": "expo start --web",
+    "build": "expo export --platform web && node build.cjs"
+  },
+  "dependencies": {
+    "@expo-google-fonts/geist": "^0.4.0",
+    "@expo-google-fonts/ibm-plex-mono": "^0.4.0",
+    "@expo-google-fonts/newsreader": "^0.4.0",
+    "@expo/metro-runtime": "~6.1.2",
+    "expo": "54.0.38",
+    "expo-font": "~14.0.11",
+    "expo-image": "~3.0.11",
+    "expo-linear-gradient": "~15.0.8",
+    "expo-video": "~3.0.16",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-svg": "15.12.1",
+    "react-native-web": "^0.21.0"
+  }
+}
