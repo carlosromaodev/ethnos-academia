@@ -33,25 +33,9 @@ function mountDesktop() {
   return { unmount() { home.componentWillUnmount(); extra.off(); } };
 }
 
-// The reference shakes the unit deck and calls navigator.vibrate(12) on each new unit.
-// Android: a slightly longer pulse that phones actually feel. iPhone has no Vibration API,
-// so toggling a hidden iOS switch control gives the system haptic tick instead.
-const nativeVibrate = navigator.vibrate && navigator.vibrate.bind(navigator);
-function haptic() {
-  if (nativeVibrate) return nativeVibrate(18);
-  const label = document.createElement('label');
-  label.setAttribute('aria-hidden', 'true');
-  label.style.display = 'none';
-  const input = document.createElement('input');
-  input.type = 'checkbox';
-  input.setAttribute('switch', '');
-  label.append(input);
-  document.head.append(label);
-  label.click();
-  label.remove();
-  return true;
-}
-try { navigator.vibrate = haptic; } catch { /* read-only in some browsers */ }
+// The reference shakes the unit deck and vibrates on each new unit; both are turned off
+// at the owner's request (the shake via CSS in index.template.html).
+try { navigator.vibrate = () => false; } catch { /* read-only in some browsers */ }
 
 function mountMobile() {
   const phone = host.querySelector('[data-phone]');
