@@ -22,7 +22,7 @@ export function Shortcuts({ mobile, go, inset }) {
         backgroundColor: unit.color, width: mobile ? 112 : undefined, flex: mobile ? 0 : 1,
         opacity: pressed ? .72 : hovered ? .86 : 1,
       }]}>
-      <Photo source={unit.image} style={[StyleSheet.absoluteFill, { opacity: .27 }]} />
+      <Photo source={unit.image} priority={mobile ? 'normal' : 'high'} style={[StyleSheet.absoluteFill, { opacity: .34, mixBlendMode: 'luminosity' }]} />
       <View style={styles.spread}>
         <Symbol size={22} unit={unit} color={unit.foreground} />
         <Text aria-hidden style={[styles.small, { color: unit.foreground }]}>↘</Text>
@@ -81,7 +81,7 @@ export function BlockMark({ size, progress, reduced, mobile }) {
 }
 
 export function Hero({ mobile, inset, width, height, progress, reduced, go }) {
-  const markSize = mobile ? Math.min(width * .59, height * .41, 320) : Math.min(width * .35, height * .55, 480);
+  const markSize = mobile ? Math.min(width * .59, height * .41, 320) : Math.min(width * .35, height * .56, 480);
   const titleSize = mobile ? Math.max(31, Math.min(width * .098, 55)) : Math.min(width * .059, height * .095, 76);
   const drift = reduced ? null : { transform: [{ translateY: interpolate(progress, [0, 1], [0, -38]) }],
     opacity: interpolate(progress, [0, .72, 1], [1, 1, .12]) };
@@ -97,8 +97,8 @@ export function Hero({ mobile, inset, width, height, progress, reduced, go }) {
   }, [cue, mobile, reduced]);
   const cta = (
     <Enter reduced={reduced} delay={490} style={{ flexDirection: mobile ? 'column' : 'row', flexWrap: mobile ? 'nowrap' : 'wrap', gap: 8 }}>
-      <Action href={academy()} tone="red" icon="graduation" arrow style={mobile && styles.full}>Explorar cursos</Action>
-      <Action href={contact()} tone="green" icon={hasWhatsApp ? 'message' : 'mail'} style={mobile && styles.full}>Pedir um serviço</Action>
+      <Action href={academy()} tone="red" icon="graduation" arrow style={mobile ? styles.full : styles.heroAction}>Explorar cursos</Action>
+      <Action href={contact()} tone="green" icon={hasWhatsApp ? 'message' : 'mail'} style={mobile ? styles.full : styles.heroAction}>Pedir um serviço</Action>
     </Enter>
   );
   return (
@@ -243,6 +243,7 @@ const styles = StyleSheet.create({
   block: { flex: 1, padding: 9, justifyContent: 'flex-end', boxShadow: '0 20px 36px -20px rgba(26,22,17,.42)' },
   outline: { borderColor: colors.ink, borderWidth: 2 },
   full: { alignSelf: 'stretch' },
+  heroAction: { paddingHorizontal: 22, minHeight: 50 },
   unitsStage: { flex: 1, paddingVertical: 22, justifyContent: 'center' },
   deckCard: { ...StyleSheet.absoluteFillObject, transformOrigin: '50% 100%',
     boxShadow: '0 31px 47px -24px rgba(26,22,17,.55)' },

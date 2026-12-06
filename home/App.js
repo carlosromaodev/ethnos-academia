@@ -88,24 +88,43 @@ function Header({ mobile, inset, height, safe, progress, go }) {
 
 function FilmPlayer({ item }) {
   const [failed, setFailed] = useState(false);
+  const [firstFrame, setFirstFrame] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const player = useVideoPlayer(item.video, instance => {
     instance.muted = true;
-    instance.play();
+    instance.loop = true;
   });
   useEffect(() => {
-    const subscription = player.addListener('statusChange', ({ status }) => { if (status === 'error') setFailed(true); });
-    if (player.status === 'error') setFailed(true);
+    const subscription = player.addListener('statusChange', ({ status }) => {
+      if (status === 'error') setFailed(true);
+    });
     return () => subscription.remove();
   }, [player]);
+  useEffect(() => {
+    // On web, Expo connects the player when the video view mounts.
+    if (!failed) player.play();
+  }, [player, attempt, failed]);
   return failed ? (
     <View style={{ gap: 9 }}>
       <Photo source={item.image} style={{ aspectRatio: 16 / 9, height: undefined }} />
       <Copy>Não foi possível reproduzir o vídeo.</Copy>
-      <Action onPress={() => { setFailed(false); player.replaceAsync(item.video).then(() => player.play()).catch(() => setFailed(true)); }}>Tentar novamente</Action>
+      <Action onPress={() => {
+        setFirstFrame(false);
+        setAttempt(value => value + 1);
+        setFailed(false);
+      }}>Tentar novamente</Action>
     </View>
   ) : (
-    <VideoView player={player} style={styles.video} contentFit="contain" nativeControls fullscreenOptions={{ enable: true }}
-      accessibilityLabel={item.title} playsInline />
+    <View style={styles.video}>
+      <VideoView key={attempt} player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls
+        fullscreenOptions={{ enable: true }} accessibilityLabel={item.title} playsInline
+        onFirstFrameRender={() => setFirstFrame(true)} />
+      {!firstFrame && (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill} aria-hidden>
+          <Photo source={item.image} priority="high" />
+        </View>
+      )}
+    </View>
   );
 }
 
