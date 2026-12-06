@@ -151,7 +151,7 @@ async function startPortal() {
 let homeResize;
 function setupHomeRails() {
   const list = app.querySelector('#continuar-lista');
-  const lessons = [{title:'Métodos de Investigação Etnográfica', lesson:'Registar o que se observa', completed:8, total:14, photo:'assets/etnografia.jpg', url:'#aula'}];
+  const lessons = [{title:'Métodos de Investigação Etnográfica', lesson:'Registar o que se observa', completed:8, total:14, photo:'assets/home-cont.jpg', url:'#aula'}];
   let progress = {fotografia:[0]};
   try {
     const stored = JSON.parse(localStorage.getItem('ethnos.academia.v1'));

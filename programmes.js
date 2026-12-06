@@ -171,9 +171,16 @@ function showCourseScreen(id,page){
 }
 
 function appendEnrolledCourses() {
+  const tabs=app.querySelectorAll('[data-learning-tab]');
+  function selectGroup(group){
+    for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.learningTab===group));
+    for(const item of app.querySelectorAll('[data-learning-group]'))item.hidden=item.dataset.learningGroup!==group;
+  }
+  for(const tab of tabs)tab.onclick=()=>selectGroup(tab.dataset.learningTab);
+  selectGroup('current');
   const enrolled=Object.keys(programmes).filter(registrationFor);
   if(!enrolled.length)return;
-  const list=makeNode('section','enrolled-courses');list.append(makeNode('h2','','As minhas inscrições'));
+  const list=makeNode('section','enrolled-courses');list.dataset.learningGroup='current';list.append(makeNode('h2','','As minhas inscrições'));
   for(const id of enrolled)list.append(courseJacket(id).cloneNode(true));
   app.querySelector('.frame').append(list);
 }
