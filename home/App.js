@@ -5,7 +5,6 @@ import {
 } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useVideoPlayer, VideoView } from 'expo-video';
 import { Geist_400Regular } from '@expo-google-fonts/geist/400Regular';
 import { Geist_600SemiBold } from '@expo-google-fonts/geist/600SemiBold';
 import { Geist_500Medium } from '@expo-google-fonts/geist/500Medium';
@@ -15,6 +14,8 @@ import { academy, colors, contact, fonts, hasWhatsApp, mail, units } from './con
 import { Action, Brand, Copy, Icon, Label, Photo, Section, Title, clamp, interpolate } from './ui';
 import { Hero, Manifesto, Scene, Shortcuts, UnitsScene } from './Scenes';
 import { Agenda, Editorial, Footer } from './Sections';
+import useHomeMotion from './useHomeMotion';
+import unitFeedback from './unitFeedback';
 
 const web = Platform.OS === 'web';
 const nav = [['Unidades', 'unidades'], ['Agenda', 'agenda'], ['Contacto', 'contacto']];
@@ -86,48 +87,6 @@ function Header({ mobile, inset, height, safe, progress, go }) {
   );
 }
 
-function FilmPlayer({ item }) {
-  const [failed, setFailed] = useState(false);
-  const [firstFrame, setFirstFrame] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const player = useVideoPlayer(item.video, instance => {
-    instance.muted = true;
-    instance.loop = true;
-  });
-  useEffect(() => {
-    const subscription = player.addListener('statusChange', ({ status }) => {
-      if (status === 'error') setFailed(true);
-    });
-    return () => subscription.remove();
-  }, [player]);
-  useEffect(() => {
-    // On web, Expo connects the player when the video view mounts.
-    if (!failed) player.play();
-  }, [player, attempt, failed]);
-  return failed ? (
-    <View style={{ gap: 9 }}>
-      <Photo source={item.image} style={{ aspectRatio: 16 / 9, height: undefined }} />
-      <Copy>Não foi possível reproduzir o vídeo.</Copy>
-      <Action onPress={() => {
-        setFirstFrame(false);
-        setAttempt(value => value + 1);
-        setFailed(false);
-      }}>Tentar novamente</Action>
-    </View>
-  ) : (
-    <View style={styles.video}>
-      <VideoView key={attempt} player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls
-        fullscreenOptions={{ enable: true }} accessibilityLabel={item.title} playsInline
-        onFirstFrameRender={() => setFirstFrame(true)} />
-      {!firstFrame && (
-        <View pointerEvents="none" style={StyleSheet.absoluteFill} aria-hidden>
-          <Photo source={item.image} priority="high" />
-        </View>
-      )}
-    </View>
-  );
-}
-
 function Detail({ item, dismiss, reduced }) {
   return (
     <Modal visible transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={dismiss}>
@@ -140,7 +99,7 @@ function Detail({ item, dismiss, reduced }) {
           </View>
           <ScrollView contentContainerStyle={{ gap: 13, paddingBottom: 5 }}>
             <Title size={34}>{item.title}</Title>
-            {item.video ? <FilmPlayer item={item} /> : item.image &&
+            {item.image &&
               <Photo source={item.image} style={{ aspectRatio: 2.3, height: undefined }} />}
             {!!item.description && <Copy>{item.description}</Copy>}
             {!!item.meta && <Label>{item.meta}</Label>}
@@ -156,28 +115,34 @@ function Home() {
   const { width, height } = useWindowDimensions();
   const safe = useSafeAreaInsets();
   const mobile = width < 790;
-  const reduced = useReducedMotion();
+  const systemReduced = useReducedMotion();
+  const [motionOverride, setMotionOverride] = useState(false);
+  const reduced = systemReduced && !motionOverride;
   const headerHeight = mobile ? 56 : 64;
   const inset = mobile ? Math.max(17, safe.left, safe.right) : Math.max(28, Math.min(48, width * .04));
   const viewport = height - headerHeight - safe.top;
   const heroHeight = Math.max(mobile ? 530 : 542, viewport);
   const unitsHeight = Math.max(mobile ? 540 : 510, viewport);
   const manifestoHeight = reduced ? (mobile ? 305 : 380) : Math.max(370, Math.min(viewport, 830));
-  const heroDistance = reduced ? 0 : heroHeight * (mobile ? 1.9 : 2.05);
-  const deckDistance = reduced ? 0 : unitsHeight * (mobile ? 3 : 3.55);
-  const manifestoDistance = reduced ? 0 : manifestoHeight * 1.01;
+  const heroDistance = reduced ? 0 : heroHeight * (mobile ? 2.02 : 2.2);
+  const deckDistance = reduced ? 0 : unitsHeight * (mobile ? 2.92 : 4);
+  const manifestoDistance = reduced ? 0 : manifestoHeight * (mobile ? 1.26 : 1.4);
   const deckStart = heroHeight + heroDistance;
   const manifestoStart = deckStart + unitsHeight + deckDistance;
   const scroll = useRef(new Animated.Value(0)).current;
   const scrollRef = useRef(null);
+  const rootRef = useRef(null);
+  useHomeMotion(rootRef, scrollRef, mobile, reduced);
   const positions = useRef({});
   const outstanding = useRef(null);
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
+  const lastFeedback = useRef(0);
   const [pageHeight, setPageHeight] = useState(1);
   const [detail, setDetail] = useState(null);
   const [footerVisible, setFooterVisible] = useState(false);
   const [floating, setFloating] = useState(false);
+  const [filmVisible, setFilmVisible] = useState(false);
 
   function scrollTo(id, animated) {
     const direct = { inicio: 0, unidades: deckStart };
@@ -193,7 +158,7 @@ function Home() {
 
   function bind(id, parent) {
     return ({ nativeEvent: { layout } }) => {
-      positions.current[id] = { y: layout.y + (parent ? mobile ? 43 : 91 : 0), parent };
+      positions.current[id] = { y: layout.y + (parent ? mobile ? 43 : 91 : 0), height: layout.height, parent };
       if (outstanding.current) scrollTo(outstanding.current, false);
     };
   }
@@ -224,10 +189,15 @@ function Home() {
     return () => window.removeEventListener('hashchange', sync);
   }, [deckStart]);
 
-  function updateActive(index) {
+  function updateActive(index, feedback = false) {
     if (index === activeRef.current) return;
     activeRef.current = index;
     setActive(index);
+    const now = Date.now();
+    if (mobile && feedback && now - lastFeedback.current >= 110) {
+      lastFeedback.current = now;
+      unitFeedback();
+    }
   }
 
   function onScroll({ nativeEvent }) {
@@ -238,12 +208,19 @@ function Home() {
     if (nextFooterVisible !== footerVisible) setFooterVisible(nextFooterVisible);
     const nextFloating = y > (mobile ? 200 : 65);
     if (nextFloating !== floating) setFloating(nextFloating);
-    if (!reduced) updateActive(Math.round(clamp((y - deckStart) / deckDistance) * 4));
+    const film = positions.current.audiovisual;
+    const nextFilmVisible = !!film && y + viewport * 1.12 >= film.y && y < film.y + film.height;
+    if (nextFilmVisible !== filmVisible) setFilmVisible(nextFilmVisible);
+    if (!reduced) {
+      const phase = clamp((y - deckStart) / deckDistance);
+      const inDeck = y >= deckStart && y <= deckStart + deckDistance;
+      updateActive(Math.max(0, Math.min(4, Math.round(phase * 4.4 - .2))), inDeck);
+    }
   }
 
   function select(index) {
-    if (reduced) updateActive(index);
-    else scrollRef.current?.scrollTo({ y: deckStart + (index / 4) * deckDistance, animated: true });
+    if (reduced) updateActive(index, true);
+    else scrollRef.current?.scrollTo({ y: deckStart + ((index + .2) / 4.4) * deckDistance, animated: true });
   }
 
   const heroProgress = interpolate(scroll, [0, Math.max(1, heroDistance)], [0, 1]);
@@ -265,10 +242,21 @@ function Home() {
     };
   }
 
-  const layout = { mobile, inset, reveal, width };
+  function unfold(id) {
+    const section = positions.current[id];
+    if (reduced || !section) return undefined;
+    const start = section.y - viewport;
+    const end = start + (viewport + section.height) / (mobile ? 2.4 : 2.6);
+    return { opacity: interpolate(scroll, [start, end], [.2, 1]), transformOrigin: 'center top',
+      transform: [{ perspective: mobile ? 900 : 1400 }, { rotateX: interpolate(scroll, [start, end], [mobile ? '70deg' : '72deg', '0deg']) }] };
+  }
+
+  const layout = { mobile, inset, reveal, unfold, width, reduced, filmVisible };
+  const morph = web && mobile && !reduced;
+  const serviceLabel = hasWhatsApp ? 'Contactar ETHNOS no WhatsApp' : 'Pedir um serviço à ETHNOS';
 
   return (
-    <View style={styles.root}>
+    <View ref={rootRef} dataSet={{ motionEnabled: reduced ? 'no' : 'yes', mobile: mobile ? 'yes' : 'no' }} style={styles.root}>
       {!web && <StatusBar barStyle="dark-content" />}
       <Header {...layout} height={headerHeight} safe={safe.top} progress={pageProgress} go={go} />
       <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} removeClippedSubviews={false}
@@ -281,23 +269,39 @@ function Home() {
           <UnitsScene {...layout} width={width} height={unitsHeight} value={unitProgress} reduced={reduced}
             active={active} select={select} go={go} />
         </Scene>
-        <Scene scroll={scroll} start={manifestoStart} height={manifestoHeight} distance={manifestoDistance}>
+        <Scene id="manifesto" scroll={scroll} start={manifestoStart} height={manifestoHeight} distance={manifestoDistance}>
           <Manifesto {...layout} width={width} progress={manifestoProgress} reduced={reduced} />
         </Scene>
         {mobile && <View style={{ paddingTop: 26 }}><Shortcuts mobile go={go} inset={inset} /></View>}
-        <Editorial layout={layout} bind={bind} go={go} open={setDetail} />
+        <Editorial layout={layout} bind={bind} go={go} open={setDetail} detail={detail} />
         <Agenda layout={layout} bind={bind} open={setDetail} />
         <Footer layout={layout} bind={bind} go={go} reduced={reduced} visible={footerVisible} />
       </ScrollView>
-      {(!mobile || floating) && (
+      {!morph && (!mobile || floating) && (
         <Animated.View style={[styles.floating, { bottom: 17 + safe.bottom,
           opacity: reduced ? 1 : interpolate(scroll, mobile ? [205, 300] : [0, 110], mobile ? [0, 1] : [.48, 1]),
           transform: [{ translateY: reduced ? 0 : interpolate(scroll, [205, 300], [mobile ? 10 : 0, 0]) }],
         }]}>
-          <Action href={contact()} label={hasWhatsApp ? 'Contactar ETHNOS no WhatsApp' : 'Pedir um serviço à ETHNOS'}
+          <Action href={contact()} label={serviceLabel} dataSet={{ motion: 'service-dock' }}
             tone="green" icon={hasWhatsApp ? 'message' : 'mail'} compact>{hasWhatsApp ? 'WhatsApp' : 'Contacto'}</Action>
         </Animated.View>
       )}
+      {morph && (
+        <Action href={contact()} label={serviceLabel} tone="green" dataSet={{ motion: 'service-dock' }}
+          style={styles.morphContact} custom>
+          <View dataSet={{ dockFull: 1 }} style={styles.morphFull}>
+            <Icon name={hasWhatsApp ? 'message' : 'mail'} color="currentColor" size={18} />
+            <Text style={styles.morphText}>Pedir um serviço</Text>
+          </View>
+          <View dataSet={{ dockShort: 1 }} pointerEvents="none" style={styles.morphIcon}>
+            <Icon name={hasWhatsApp ? 'message' : 'mail'} color="currentColor" size={23} />
+          </View>
+        </Action>
+      )}
+      {systemReduced && <Action label={reduced ? 'Ativar animações do protótipo' : 'Repor a preferência de movimento do sistema'}
+        onPress={() => setMotionOverride(value => !value)} compact tone="light" style={styles.motionPreference}>
+        {reduced ? 'Ver animações' : 'Reduzir movimento'}
+      </Action>}
       {detail && <Detail item={detail} reduced={reduced} dismiss={() => setDetail(null)} />}
     </View>
   );
@@ -327,9 +331,16 @@ const styles = StyleSheet.create({
   menuItem: { alignSelf: 'stretch', justifyContent: 'space-between', paddingVertical: 12 },
   floating: { position: 'absolute', right: 19, bottom: 19, zIndex: 20,
     boxShadow: '0 8px 20px -12px rgba(26,22,17,.45)' },
+  morphContact: { position: 'absolute', left: 0, top: 0, zIndex: 20, borderWidth: 0,
+    paddingVertical: 0, paddingHorizontal: 0, minHeight: 0, overflow: 'hidden',
+    boxShadow: '0 14px 28px -12px #06301A66' },
+  morphFull: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  morphText: { color: '#06301A', fontFamily: fonts.medium, fontSize: 15 },
+  morphIcon: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', opacity: 0 },
+  motionPreference: { position: 'absolute', left: 17, bottom: 17, zIndex: 21,
+    boxShadow: '0 6px 18px -7px #1A16115C' },
   scrim: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#1A1611BB', padding: 15 },
   dialog: { width: '100%', maxWidth: 720, maxHeight: '88%', padding: 17, backgroundColor: colors.paper,
     gap: 11, boxShadow: '0 20px 65px -30px #1A1611' },
   dialogHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6 },
-  video: { width: '100%', aspectRatio: 16 / 9, backgroundColor: colors.ink },
 });

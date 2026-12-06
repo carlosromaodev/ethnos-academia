@@ -1,14 +1,16 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { academy, colors, contact, fonts, hasWhatsApp, units } from './content';
 import { Action, Brand, Copy, Enter, Label, Photo, Section, Symbol, Title, interpolate, smooth } from './ui';
+
+const web = Platform.OS === 'web';
 
 export function Scene({ id, start, height, distance, scroll, onLayout, children, style }) {
   const offset = interpolate(scroll, [start, start + Math.max(distance, 1)], [0, distance]);
   return (
     <View nativeID={id} onLayout={onLayout} style={[{ height: height + distance }, style]}>
-      <Animated.View style={{ height, transform: [{ translateY: offset }] }}>
+      <Animated.View dataSet={{ motion: 'pin' }} style={{ height, transform: web ? undefined : [{ translateY: offset }] }}>
         {children}
       </Animated.View>
     </View>
@@ -17,7 +19,7 @@ export function Scene({ id, start, height, distance, scroll, onLayout, children,
 
 export function Shortcuts({ mobile, go, inset }) {
   const tiles = units.map(unit => (
-    <Pressable key={unit.id} accessibilityRole="link" accessibilityLabel={unit.name} href={'#' + unit.id}
+    <Pressable key={unit.id} dataSet={{ snap: 1 }} accessibilityRole="link" accessibilityLabel={unit.name} href={'#' + unit.id}
       onPress={go(unit.id)} style={({ pressed, hovered }) => [styles.shortcut, {
         backgroundColor: unit.color, width: mobile ? 112 : undefined, flex: mobile ? 0 : 1,
         opacity: pressed ? .72 : hovered ? .86 : 1,
@@ -33,14 +35,14 @@ export function Shortcuts({ mobile, go, inset }) {
   return (
     <View style={{ gap: 11 }}>
       <Label style={mobile ? { paddingHorizontal: inset } : undefined}>IR DIRETO PARA</Label>
-      {mobile ? <ScrollView horizontal showsHorizontalScrollIndicator={false}
+      {mobile ? <ScrollView horizontal dataSet={{ motionRail: 1 }} showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: inset, gap: 9 }} keyboardShouldPersistTaps="handled">{tiles}</ScrollView>
         : <View style={[styles.row, { gap: 6 }]}>{tiles}</View>}
     </View>
   );
 }
 
-export function BlockMark({ size, progress, reduced, mobile }) {
+export function BlockMark({ size, progress, reduced, mobile, footer = false }) {
   const gap = size < 185 ? 5 : mobile ? 6 : 8;
   const u = (size - gap * 2) / 96;
   const v = (size - gap * 2) / 100;
@@ -54,25 +56,26 @@ export function BlockMark({ size, progress, reduced, mobile }) {
     [secondX, secondY, 28 * u, 31 * v],
   ];
   return (
-    <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden
-      style={{ width: size, height: size, transform: reduced ? [] : [
+    <Animated.View dataSet={{ motion: footer ? 'footer-mark' : 'hero-mark' }}
+      accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden
+      style={{ width: size, height: size, transform: reduced || web ? undefined : [
         { perspective: mobile ? 850 : 1400 },
         { rotateX: interpolate(progress, [0, .58, 1], ['0deg', '51deg', '46deg']) },
         { rotateZ: interpolate(progress, [0, .58, 1], ['0deg', '-32deg', '-30deg']) },
         { scale: interpolate(progress, [0, .62, 1], [1, .92, .98]) },
       ] }}>
       {boxes.map(([left, top, width, height], i) => (
-        <Animated.View key={units[i].id} style={{ position: 'absolute', left, top, width, height,
-          transform: reduced ? [] : [
+        <Animated.View key={units[i].id} dataSet={{ motion: footer ? 'footer-tile' : 'hero-tile', index: i }} style={{ position: 'absolute', left, top, width, height,
+          transform: reduced || web ? undefined : [
             { translateX: interpolate(progress, [0, .3, 1], [0, 0, [-20, 12, 9, 43, 33][i]]) },
             { translateY: interpolate(progress, [0, .3, 1], [0, 0, [-10, -35, 5, -52, 13][i]]) },
           ] }}>
-          <Enter reduced={reduced} delay={90 + 100 * i} distance={32} scale={.9}
+          <Enter reduced={reduced || footer} delay={(mobile ? 100 + 100 * i : 100 + 120 * i)} duration={mobile ? 900 : 1000} distance={mobile ? 30 : 40} scale={mobile ? .88 : .9}
             style={[styles.block, { backgroundColor: units[i].color }, i === 4 && styles.outline]}>
-            <Animated.Text style={{ color: units[i].foreground, fontFamily: fonts.medium,
-              fontSize: mobile ? 9 : 13, opacity: reduced ? 0 : interpolate(progress, [.29, .63], [0, 1]) }}>
+            {!footer && (!mobile || i < 3) && <Animated.Text dataSet={{ heroLabel: 1 }} style={{ color: units[i].foreground, fontFamily: fonts.medium,
+              fontSize: mobile ? 9 : 13, opacity: reduced || footer ? 0 : web ? undefined : interpolate(progress, [.4, .6], [0, 1]) }}>
               {units[i].name}
-            </Animated.Text>
+            </Animated.Text>}
           </Enter>
         </Animated.View>
       ))}
@@ -83,8 +86,8 @@ export function BlockMark({ size, progress, reduced, mobile }) {
 export function Hero({ mobile, inset, width, height, progress, reduced, go }) {
   const markSize = mobile ? Math.min(width * .59, height * .41, 320) : Math.min(width * .35, height * .56, 480);
   const titleSize = mobile ? Math.max(31, Math.min(width * .098, 55)) : Math.min(width * .059, height * .095, 76);
-  const drift = reduced ? null : { transform: [{ translateY: interpolate(progress, [0, 1], [0, -38]) }],
-    opacity: interpolate(progress, [0, .72, 1], [1, 1, .12]) };
+  const drift = reduced || web ? null : { transform: [{ translateY: interpolate(progress, [0, 1], [0, mobile ? -60 : -80]) }],
+    opacity: interpolate(progress, mobile ? [0, .3, .55] : [0, .5, .75], [1, 1, 0]) };
   const cue = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (reduced || mobile) return;
@@ -96,32 +99,38 @@ export function Hero({ mobile, inset, width, height, progress, reduced, go }) {
     return () => loop.stop();
   }, [cue, mobile, reduced]);
   const cta = (
-    <Enter reduced={reduced} delay={490} style={{ flexDirection: mobile ? 'column' : 'row', flexWrap: mobile ? 'nowrap' : 'wrap', gap: 8 }}>
-      <Action href={academy()} tone="red" icon="graduation" arrow style={mobile ? styles.full : styles.heroAction}>Explorar cursos</Action>
-      <Action href={contact()} tone="green" icon={hasWhatsApp ? 'message' : 'mail'} style={mobile ? styles.full : styles.heroAction}>Pedir um serviço</Action>
-    </Enter>
+    <View dataSet={mobile ? { motion: 'hero-actions' } : undefined}>
+      <Enter reduced={reduced} delay={mobile ? 500 : 550} duration={mobile ? 800 : 900}
+        style={{ flexDirection: mobile ? 'column' : 'row', flexWrap: mobile ? 'nowrap' : 'wrap', gap: 8 }}>
+        <Action href={academy()} tone="red" icon="graduation" arrow style={mobile ? styles.full : styles.heroAction}>Explorar cursos</Action>
+        <View dataSet={mobile ? { motion: 'service-anchor' } : undefined}>
+          <Action href={contact()} tone="green" icon={hasWhatsApp ? 'message' : 'mail'}
+            style={mobile ? styles.full : styles.heroAction}>Pedir um serviço</Action>
+        </View>
+      </Enter>
+    </View>
   );
   return (
     <Section inset={inset} style={[styles.hero, mobile ? styles.mobileHero : styles.desktopHero]}>
-      <Animated.View style={[styles.heroCopy, !mobile && { flex: 1 }, drift]}>
-        <Enter reduced={reduced} delay={140}><Label>INSTITUIÇÃO ANGOLANA</Label></Enter>
-        <Enter reduced={reduced} delay={260}>
+      <Animated.View dataSet={{ motion: 'hero-copy' }} style={[styles.heroCopy, !mobile && { flex: 1 }, drift]}>
+        <Enter reduced={reduced} delay={mobile ? 150 : 200} duration={mobile ? 700 : 800}><Label>INSTITUIÇÃO ANGOLANA</Label></Enter>
+        <Enter reduced={reduced} delay={mobile ? 300 : 350} duration={mobile ? 800 : 900}>
           <Title nativeID="home-title" size={titleSize} level={1} style={{ lineHeight: titleSize * (mobile ? 1 : .98) }} italic="a partir de Angola.">Formação, investigação e cultura, </Title>
         </Enter>
         {!mobile && cta}
-        {!mobile && <Enter reduced={reduced} delay={635} style={{ marginTop: 3 }}><Shortcuts go={go} /></Enter>}
+        {!mobile && <Enter reduced={reduced} delay={700} duration={900} style={{ marginTop: 3 }}><Shortcuts go={go} /></Enter>}
       </Animated.View>
-      <View style={[styles.markHolder, mobile ? { flexGrow: 1 } : { flex: 1 }]}>
+      <View dataSet={{ motionCamera: 'hero' }} style={[styles.markHolder, mobile ? { flexGrow: 1 } : { flex: 1 }]}>
         <BlockMark size={markSize} progress={progress} mobile={mobile} reduced={reduced} />
       </View>
       {mobile && cta}
       {!mobile && (
         <>
-          {!reduced && <Animated.View pointerEvents="none" style={{ position: 'absolute', bottom: '12%', left: 0, right: 0, alignItems: 'center',
-            opacity: interpolate(progress, [.61, .8, .93, 1], [0, 1, 1, 0]) }}>
+          {!reduced && <Animated.View dataSet={{ motion: 'hero-caption' }} pointerEvents="none" style={{ position: 'absolute', bottom: '12%', left: 0, right: 0, alignItems: 'center',
+            opacity: web ? undefined : interpolate(progress, [.62, .8, .94, 1], [0, 1, 1, 0]) }}>
             <Copy color={colors.ink} style={{ fontSize: 28, lineHeight: 36 }}>Cinco blocos. <Text style={{ fontFamily: fonts.italic, color: colors.red }}>Cinco unidades.</Text></Copy>
           </Animated.View>}
-          <Animated.View style={{ position: 'absolute', left: inset, bottom: 19, opacity: reduced ? 1 : interpolate(progress, [0, .19], [1, 0]) }}>
+          <Animated.View dataSet={{ motion: 'hero-cue' }} style={{ position: 'absolute', left: inset, bottom: 19, opacity: reduced || web ? 1 : interpolate(progress, [0, .08], [1, 0]) }}>
             <Pressable accessibilityRole="link" accessibilityLabel="Deslizar para unidades" href="#unidades" onPress={go('unidades')}
               style={{ flexDirection: 'row', alignItems: 'center', minHeight: 30, gap: 10 }}>
               <Label>DESLIZAR</Label>
@@ -136,7 +145,7 @@ export function Hero({ mobile, inset, width, height, progress, reduced, go }) {
 
 function DeckCard({ unit, index, value, size, reduced, active }) {
   const stops = [index - 4, index, index + .86];
-  const animation = reduced ? { opacity: active ? 1 : 0 } : {
+  const animation = reduced ? { opacity: active ? 1 : 0 } : web ? null : {
     opacity: interpolate(value, stops, [.18, 1, 0]),
     transform: [
       { perspective: 1100 },
@@ -148,10 +157,10 @@ function DeckCard({ unit, index, value, size, reduced, active }) {
     ],
   };
   return (
-    <Animated.View pointerEvents="none" aria-hidden accessibilityElementsHidden
+    <Animated.View dataSet={{ motion: 'deck-card', index }} pointerEvents="none" aria-hidden accessibilityElementsHidden
       style={[styles.deckCard, { backgroundColor: unit.color }, index === 4 && styles.outline, animation]}>
       <View style={{ flex: 1, overflow: 'hidden' }}>
-        <Photo source={unit.image} style={StyleSheet.absoluteFill} />
+        <View dataSet={{ deckPhoto: 1 }} style={StyleSheet.absoluteFill}><Photo source={unit.image} /></View>
         <LinearGradient colors={['transparent', unit.color]} locations={[.39, 1]} style={StyleSheet.absoluteFill} />
         <Label style={styles.deckBadge} color={colors.paper}>0{index + 1} / 05</Label>
       </View>
@@ -162,39 +171,56 @@ function DeckCard({ unit, index, value, size, reduced, active }) {
 
 export function UnitsScene({ mobile, inset, width, height, value, reduced, active, select, go }) {
   const unit = units[active];
-  const size = Math.min(width * (mobile ? .64 : .32), height * (mobile ? .43 : .58), 420);
+  const size = Math.min(width * (mobile ? .64 : .32), height * (mobile ? .43 : .58), mobile ? 250 : 400);
+  const symbolSize = mobile ? 34 : 56;
   const meter = (
     <View style={[styles.row, { alignItems: 'center', gap: 12 }]}>
-      <Symbol size={32} unit={unit} />
-      <Label color={colors.ink}>0{active + 1}</Label>
+      <View style={{ width: symbolSize, height: symbolSize }}>
+        {units.map((item, index) => <View key={item.id} dataSet={{ motion: 'deck-symbol', index }}
+          style={[StyleSheet.absoluteFill, { opacity: active === index ? 1 : 0 }]}>
+          <Symbol size={symbolSize} unit={item} />
+        </View>)}
+      </View>
+      <View dataSet={{ deckIndex: 1 }}><Text style={styles.deckIndex}>0{active + 1}</Text></View>
       <View style={{ flex: 1, height: 1, backgroundColor: '#D2C7B9' }}>
-        <View style={{ height: 1, width: ((active + 1) * 20) + '%', backgroundColor: colors.ink }} />
+        <View dataSet={{ deckFill: 1 }} style={{ height: 1, width: web && !reduced ? '100%' : ((active + 1) * 20) + '%' }} />
       </View>
       <Label>05</Label>
     </View>
   );
-  const show = <View style={[styles.markHolder, mobile ? { flexGrow: 1 } : { flex: 1 }]}>
-    <View style={{ width: size, height: size * 1.22 }}>
+  const show = <View dataSet={{ motionCamera: 'deck' }} style={[styles.markHolder, mobile ? { flexGrow: 1 } : { flex: 1 }]}>
+    <View dataSet={{ motion: 'deck' }} style={{ width: size, height: size * 1.22 }}>
       {[...units].reverse().map((u, i) => (
         <DeckCard key={u.id} unit={u} index={4 - i} value={value} size={size} reduced={reduced} active={u.id === unit.id} />
       ))}
     </View>
   </View>;
   const copy = (
-    <Enter key={unit.id} reduced={reduced} distance={14} style={{ gap: 7 }}>
-      <Title size={mobile ? 35 : 60} italic={active === 4 ? 'Culturais' : undefined}>
-        {active === 4 ? 'Projetos ' : unit.name}
-      </Title>
-      <Copy style={{ maxWidth: 400 }}>{unit.description}</Copy>
-      <Action tone="text" arrow compact href={active === 0 ? academy() : '#' + unit.id} onPress={active === 0 ? undefined : go(unit.id)}>
-        {active === 0 ? 'Entrar na Academia' : 'Ver ' + unit.name}
-      </Action>
-    </Enter>
+    <View>
+      {units.map((item, index) => {
+        const selected = active === index;
+        return <View key={item.id} dataSet={{ motion: 'deck-copy', index }}
+          accessibilityElementsHidden={!selected} importantForAccessibility={selected ? 'auto' : 'no-hide-descendants'}
+          aria-hidden={!selected} pointerEvents={selected ? 'auto' : 'none'}
+          style={[{ opacity: selected ? 1 : 0 }, !selected && StyleSheet.absoluteFill]}>
+          <Enter reduced={reduced || web || !selected} distance={30} key={web || reduced ? item.id : selected.toString()} style={{ gap: 7 }}>
+            <Title size={mobile ? 35 : 60} italic={index === 4 ? 'Culturais' : undefined}>
+              {index === 4 ? 'Projetos ' : item.name}
+            </Title>
+            <Copy style={{ maxWidth: 400 }}>{item.description}</Copy>
+            <Action tone="text" arrow compact tabIndex={selected ? undefined : -1} focusable={selected}
+              href={index === 0 ? academy() : '#' + item.id} onPress={index === 0 ? undefined : go(item.id)}>
+              {index === 0 ? 'Entrar na Academia' : 'Ver ' + item.name}
+            </Action>
+          </Enter>
+        </View>;
+      })}
+    </View>
   );
   return (
-    <Animated.View style={{ flex: 1, backgroundColor: reduced ? unit.tint : interpolate(value, [0, 1, 2, 3, 4], units.map(item => item.tint)) }}>
+    <Animated.View dataSet={{ deckStage: 1 }} style={{ flex: 1, backgroundColor: reduced ? unit.tint : web ? undefined : interpolate(value, [0, 1, 2, 3, 4], units.map(item => item.tint)) }}>
       <Section inset={inset} style={[styles.unitsStage, mobile ? { gap: 12 } : { flexDirection: 'row', gap: 66 }]}>
-        {mobile ? <>{meter}{show}{copy}</> : <View style={{ flex: 1, gap: 27, maxWidth: 440 }}>{meter}{copy}</View>}
+        {mobile ? <>{meter}{show}{copy}</> : <View style={{ flex: 1, gap: 28, maxWidth: 480, justifyContent: 'center' }}>{meter}{copy}</View>}
         {!mobile && show}
         <View accessibilityRole="toolbar" accessibilityLabel="Selecionar unidade"
           style={[styles.row, { gap: 5 }, !mobile && { position: 'absolute', left: inset, bottom: 22 }]}>
@@ -202,7 +228,7 @@ export function UnitsScene({ mobile, inset, width, height, value, reduced, activ
             <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={'Mostrar ' + item.name}
               accessibilityState={{ selected: i === active }} onPress={() => select(i)}
               style={[styles.deckControl, { borderColor: i === active ? colors.ink : 'transparent' }]}>
-              <View style={{ backgroundColor: item.color, width: 9, height: 9, borderWidth: i === 4 ? 1 : 0, borderColor: colors.ink }} />
+              <View dataSet={{ deckChoice: i === active ? 'active' : 'idle' }} style={{ backgroundColor: item.color, padding: 4 }}><Symbol size={19} unit={item} color={item.foreground} /></View>
             </Pressable>
           ))}
         </View>
@@ -219,10 +245,10 @@ export function Manifesto({ mobile, inset, width, progress, reduced }) {
       <Text accessibilityRole="header" aria-level={2} style={{ fontSize, lineHeight: fontSize * 1.13,
         letterSpacing: -fontSize * .035, fontFamily: fonts.medium, color: colors.ink }}>
         {words.map((word, index) => (
-          <Animated.Text key={word} style={{
+          <Animated.Text key={word} dataSet={{ motion: 'manifesto-word' }} style={{
             color: index >= words.length - 2 ? colors.red : colors.ink,
             fontFamily: index >= words.length - 2 ? fonts.italic : fonts.medium,
-            opacity: reduced ? 1 : interpolate(progress, [index / words.length * .78, (index + 1) / words.length * .78], [.22, 1]),
+            opacity: reduced || web ? undefined : interpolate(progress, [index / words.length * .8, (index + 1) / words.length * .8], [.14, 1]),
           }}>{word}{index < words.length - 1 ? ' ' : ''}</Animated.Text>
         ))}
       </Text>
@@ -247,6 +273,7 @@ const styles = StyleSheet.create({
   unitsStage: { flex: 1, paddingVertical: 22, justifyContent: 'center' },
   deckCard: { ...StyleSheet.absoluteFillObject, transformOrigin: '50% 100%',
     boxShadow: '0 31px 47px -24px rgba(26,22,17,.55)' },
+  deckIndex: { fontFamily: fonts.mono, fontSize: 11, color: web ? undefined : colors.ink },
   deckBadge: { position: 'absolute', right: 10, top: 10, backgroundColor: 'rgba(26,22,17,.62)',
     letterSpacing: 0, paddingHorizontal: 6, paddingVertical: 2 },
   deckControl: { height: 42, width: 36, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },

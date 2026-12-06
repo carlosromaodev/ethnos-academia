@@ -33,13 +33,13 @@ export const units = [
 ];
 
 export const courses = [
-  { date: '13 JAN', cohort: 'TURMA A · 2027', title: 'Métodos de Investigação Etnográfica', format: 'HÍBRIDO · 8 SEMANAS',
+  { date: '13 JAN', starts: '2027-01-13T00:00:00+01:00', cohort: 'TURMA A · 2027', title: 'Métodos de Investigação Etnográfica', format: 'HÍBRIDO · 8 SEMANAS',
     image: require('../assets/etnografia.jpg'), teacher: 'Paulo Neto', avatar: require('../assets/paulo-neto.jpg'),
     schedule: 'Ter e Qui · 18:00', price: '45.000', installment: '22.500', route: 'curso' },
-  { date: '20 JAN', cohort: 'TURMA B · 2027', title: 'Escrita de Relatórios de Investigação', format: 'ONLINE · 4 SEMANAS',
+  { date: '20 JAN', starts: '2027-01-20T00:00:00+01:00', cohort: 'TURMA B · 2027', title: 'Escrita de Relatórios de Investigação', format: 'ONLINE · 4 SEMANAS',
     image: require('../assets/escrita.jpg'), teacher: 'Marta Kiala', avatar: require('../assets/marta-kiala.jpg'),
     schedule: 'Sáb · 09:00', price: '30.000', installment: '15.000', route: 'curso-5' },
-  { date: '03 FEV', cohort: 'TURMA C · 2027', title: 'Inteligência Cultural nas Organizações', format: 'ONLINE · 6 SEMANAS',
+  { date: '03 FEV', starts: '2027-02-03T00:00:00+01:00', cohort: 'TURMA C · 2027', title: 'Inteligência Cultural nas Organizações', format: 'ONLINE · 6 SEMANAS',
     image: require('../assets/organizacoes.jpg'), teacher: 'Luísa Kiala', avatar: require('../assets/luisa-kiala.jpg'),
     schedule: 'Qua · 18:30', price: '35.000', installment: '17.500', route: 'curso-1' },
 ];

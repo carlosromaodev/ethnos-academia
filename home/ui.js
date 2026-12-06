@@ -10,6 +10,9 @@ const paths = {
   message: 'M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.7-.8L3 21l1.8-5.8a9 9 0 0 1-.8-3.7A8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5Z',
   mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
   play: 'M8 4l12 8-12 8z',
+  pause: 'M9 5v14M15 5v14',
+  sound: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12',
+  mute: 'M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6-5 6',
   close: 'M5 5l14 14M19 5 5 19',
 };
 export function Icon({ name, color = colors.ink, size = 20 }) {
@@ -35,7 +38,7 @@ export function Title({ children, italic, size = 58, color = colors.ink, accent 
   );
 }
 
-export function Action({ children, href, onPress, tone = 'line', icon, arrow, compact, style, label, badge, ...props }) {
+export function Action({ children, href, onPress, tone = 'line', icon, arrow, compact, style, label, badge, custom = false, ...props }) {
   const [backgroundColor, color, borderColor] = {
     red: [colors.red, colors.paper, colors.red],
     green: [colors.green, '#06301A', colors.green],
@@ -58,7 +61,7 @@ export function Action({ children, href, onPress, tone = 'line', icon, arrow, co
         (hovered || pressed) && { opacity: pressed ? .7 : .84 }, style,
       ]}>
       {icon && <Icon name={icon} color={color} size={compact ? 16 : 19} />}
-      <Text style={[styles.actionText, { color }, compact && { fontSize: 13 }]}>{children}</Text>
+      {custom ? children : <Text style={[styles.actionText, { color }, compact && { fontSize: 13 }]}>{children}</Text>}
       {badge && <Text style={styles.badge}>{badge}</Text>}
       {arrow && <Text accessible={false} aria-hidden style={[styles.actionText, { color }]}>{arrow === true ? '→' : arrow}</Text>}
     </Pressable>
@@ -101,10 +104,12 @@ export function Photo({ source, style, priority = 'normal', position = 'center' 
     priority={priority} accessibilityIgnoresInvertColors accessible={false} aria-hidden />;
 }
 
-export function PhotoPanel({ source, children, style, position, shades = ['transparent', 'rgba(26,22,17,.75)'] }) {
+export function PhotoPanel({ source, children, style, position, parallax, shades = ['transparent', 'rgba(26,22,17,.75)'] }) {
   return (
     <View style={[styles.photoPanel, style]}>
-      <Photo source={source} position={position} style={StyleSheet.absoluteFill} />
+      <View dataSet={parallax ? { motion: 'parallax', depth: parallax } : undefined} style={StyleSheet.absoluteFill}>
+        <Photo source={source} position={position} />
+      </View>
       <LinearGradient colors={shades} style={StyleSheet.absoluteFill} />
       {children}
     </View>
@@ -117,15 +122,15 @@ export function interpolate(value, inputRange, outputRange) {
   return value.interpolate({ inputRange, outputRange, extrapolate: 'clamp' });
 }
 
-export function Enter({ children, reduced, delay = 0, style, distance = 24, scale = 1 }) {
+export function Enter({ children, reduced, delay = 0, duration = 760, style, distance = 24, scale = 1 }) {
   const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (reduced) return;
-    const animation = Animated.timing(progress, { toValue: 1, duration: 760, delay,
+    const animation = Animated.timing(progress, { toValue: 1, duration, delay,
       easing: smooth, useNativeDriver: Platform.OS !== 'web' });
     animation.start();
     return () => animation.stop();
-  }, [progress, delay, reduced]);
+  }, [progress, delay, duration, reduced]);
   return (
     <Animated.View style={[style, !reduced && { opacity: progress,
       transform: [{ translateY: interpolate(progress, [0, 1], [distance, 0]) }, { scale: interpolate(progress, [0, 1], [scale, 1]) }] }]}>
