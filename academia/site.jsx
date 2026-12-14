@@ -8,25 +8,35 @@ import { Calendar, Cohorts, LearningList } from './workspace';
 import { Dialog, Messages, Player, Certificate, NewTicket } from './widgets';
 
 import { Payment, Result, Documents, alternativeGroup, orderFor, orderRef } from './commerce';
-import { CourseTabs, LessonTabs, TeacherList, ProfileForm, Schedule, Refund } from './learning';
+import {
+  EnrolmentClock,
+  summaries,
+  CourseTabs,
+  LessonTabs,
+  TeacherList,
+  ProfileForm,
+  Schedule,
+  Refund,
+} from './learning';
 import { StaffNav, ClassPanel, Accounts, Invitation } from './roles';
 import { Login, AccessSteps } from './access';
-import { Catalogue, CourseRail, Highlights, Segments, subjects, levels } from './discovery';
+import {
+  Catalogue,
+  CourseRail,
+  Highlights,
+  Segments,
+  subjects,
+  levels,
+  profiles,
+  seats,
+} from './discovery';
 import { Menu, Search, ArrowRight, ClipboardList } from 'lucide-react';
 
 const mobile = matchMedia('(max-width: 999px)');
-const publicPages = new Set([
-  'inicio',
-  'catalogo',
-  'curso',
-  'entrar',
-  'registo',
-  'verificar',
-  'boasvindas',
-  'recuperar',
-  'ajuda',
-]);
+const accountPages = new Set(['entrar', 'registo', 'verificar', 'recuperar']);
+const publicPages = new Set(['inicio', 'catalogo', 'curso', ...accountPages, 'boasvindas', 'ajuda']);
 const aliases = {
+  verificacao: 'verificar',
   turma: 'pagamento',
   programa: 'curso',
   referencia: 'pedido',
@@ -117,8 +127,8 @@ function Academy() {
     const initial = routes[route().name]?.[mobile.matches ? 0 : 1];
     if (initial) screen(initial).catch(() => {});
     portal()
-      .then((data) => setStudent(data?.student || null))
-      .catch(() => setStudent(null));
+      .then((data) => setStudent((prev) => (prev === undefined ? data?.student || null : prev)))
+      .catch(() => setStudent((prev) => prev ?? null));
     let sequence = 0;
     const navigate = async () => {
       const ticket = ++sequence;
@@ -186,7 +196,8 @@ function Academy() {
         requestAnimationFrame(() => {
           if (route().hash === current.hash) window.scrollTo(0, scrollTop);
         });
-        document.querySelector('#academy').focus({ preventScroll: true });
+        if (!accountPages.has(name) || !document.activeElement.closest('form'))
+          document.querySelector('#academy').focus({ preventScroll: true });
       })
       .catch(() => {
         if (active) setError('Não foi possível abrir esta página. Verifique a ligação.');
@@ -195,22 +206,15 @@ function Academy() {
       active = false;
     };
   }, [current, student, id]);
-  async function login() {
+  async function login(credentials) {
     if (busy) return;
     setBusy(true);
     try {
-      const phone = document.querySelector('input[name=phone]')?.value || '940000000';
-      const result = await portal({ action: 'demo-login', phone });
+      const result = await portal({ action: 'demo-login', ...credentials });
       const destination = sessionStorage.getItem('ethnos.return') || 'painel';
       sessionStorage.removeItem('ethnos.return');
       setStudent(result.student);
       go(destination);
-    } catch (err) {
-      setNotice(
-        err.message.startsWith('Use')
-          ? err.message
-          : 'Entrada indisponível. Verifique a ligação ao portal.',
-      );
     } finally {
       setBusy(false);
     }
@@ -262,7 +266,7 @@ function Academy() {
     if (!action) return;
     if (action === 'catalog' && name === 'boasvindas') {
       if (!sessionStorage.getItem('ethnos.return')) sessionStorage.setItem('ethnos.return', 'catalogo');
-      return login();
+      return go('entrar');
     }
     if (action === 'like') {
       save('liked', !liked);
@@ -277,7 +281,7 @@ function Academy() {
     if (action === 'toast:Idioma') return setModal('language');
     if (name === 'perfil' && action.startsWith('toast:')) return setModal('editProfile');
     if (name === 'boasvindas') refresh(read('demoProfile', null));
-    if (action === 'login') return login();
+    if (action === 'login') return go('entrar');
     if (action === 'menu' && name === 'inicio') return setModal('landing');
     if (action === 'cohort' && name === 'turmas') return setModal('newCohort');
     if (action === 'accounts') return go('conciliacao');
@@ -320,11 +324,11 @@ function Academy() {
     if (action === 'save') return setNotice('Preferências guardadas neste dispositivo.');
     if (action === 'all' && name === 'mural') return setTab('Tarefas');
     if (action === 'all' && name === 'educador') return go('editor');
-    if (action === 'go:M1' && name === 'boasvindas') return login();
-    if (action === 'home' && name === 'boasvindas') return login();
+    if (name === 'boasvindas' && (action === 'go:M1' || action === 'home'))
+      return go(student ? 'painel' : 'entrar');
     if (action === 'lesson' && name === 'painel') return go('aula', read('lastLesson', 0));
     if (action === 'cohort' && name === 'perfil') return go('recuperar');
-    if (action === 'help' && (!student || name === 'curso')) return setModal('help');
+    if (action === 'help' && (!student || name === 'curso' || name === 'entrar')) return setModal('help');
     if (action === 'profile' && !student) return go('entrar');
     if (action === 'logout' || label === 'Terminar sessão') return logout();
     if (action === 'back') return history.state?.academy ? history.back() : go('catalogo');
@@ -410,13 +414,45 @@ function Academy() {
       [base.title, course.title],
       ['Iniciante', levels[index]],
       ['>Investigação<', '>' + subjects[index] + '<'],
+      ['assets/paulo-neto.jpg', 'assets/' + profiles[index] + '.jpg'],
+      [' Investigação <img', ' ' + subjects[index] + ' <img'],
+      ['>Equipa Ethnos<', '>' + course.teacher + '<'],
       [
-        'assets/paulo-neto.jpg',
-        'assets/' +
-          ['paulo-neto', 'luisa-kiala', 'joao-manuel', 'joao-manuel', 'luisa-kiala', 'marta-kiala'][
-            index
-          ] +
-          '.jpg',
+        'Equipa Ethnos · dúvidas respondidas pela equipa',
+        course.teacher + ' · dúvidas respondidas pela equipa',
+      ],
+      [
+        'Antropólogo · 12 anos de terreno',
+        [
+          'Antropologia e etnografia',
+          'Inteligência cultural',
+          'Cinema documental',
+          'Património e memória',
+          'Consultoria sociocultural',
+          'Escrita de investigação',
+        ][index],
+      ],
+      [
+        'Luanda + online',
+        course.format === 'Online'
+          ? 'Aulas online'
+          : course.format === 'Presencial'
+            ? 'Luanda'
+            : 'Luanda + online',
+      ],
+      ['13 Jan – 7 Mar', 'Início · ' + course.date],
+      ['18:00 – 19:30', course.time + ' · Luanda'],
+      ['9 de 24 livres', seats[index] + ' de 24 livres'],
+      ['Planear e conduzir um estudo de campo curto.', summaries[index]],
+      [
+        '3.3 Leitura: Malinowski em Luanda?',
+        index ? '3.3 Leitura de apoio' : '3.3 Leitura: Malinowski em Luanda?',
+      ],
+      [
+        'O que muda quando se observa devagar. A primeira aula está aberta a todos.',
+        index
+          ? 'Introdução a ' + course.modules[0].toLowerCase() + '. A primeira aula está aberta a todos.'
+          : 'O que muda quando se observa devagar. A primeira aula está aberta a todos.',
       ],
       ['Porquê etnografia?', index ? course.modules[0] : 'Porquê etnografia?'],
       ['O que se observa', index ? course.modules[1] : 'O que se observa'],
@@ -470,7 +506,11 @@ function Academy() {
   // O DOM da prancha permanece estável durante pesquisa, mensagens e diálogos.
   React.useLayoutEffect(() => {
     const root = document.getElementById('academy');
-    if (view?.id === id && presentation && (student || publicPages.has(name)) && !error) {
+    if (
+      (accountPages.has(name) ||
+        (view?.id === id && presentation && (student || publicPages.has(name)))) &&
+      !error
+    ) {
       root.dataset.page = current.hash;
     } else {
       delete root.dataset.page;
@@ -544,6 +584,16 @@ function Academy() {
           </button>
         );
       switch (a['data-widget']) {
+        case 'clock':
+          return <EnrolmentClock course={course} compact={compact} />;
+        case 'seats':
+          return (
+            <div className="seat-meter" aria-hidden="true">
+              {Array.from({ length: 24 }, (_, i) => (
+                <i key={i} data-taken={i < 24 - seats[index]} />
+              ))}
+            </div>
+          );
         case 'videoDesk':
           return <VideoDesk />;
         case 'invitation':
@@ -725,12 +775,6 @@ function Academy() {
         props = {
           value: filter.query,
           onChange: (e) => setFilter({ ...filter, query: e.target.value }),
-        };
-      } else if (a.name === 'phone') {
-        props = {
-          onKeyDown: (e) => {
-            if (e.key === 'Enter') login();
-          },
         };
       } else if (nav) {
         const target =
@@ -1123,7 +1167,10 @@ function Academy() {
       case 'help':
         return (
           <>
-            <p>Acesso de demonstração pelo número 940000000. Os dados de ensaio ficam neste navegador.</p>
+            <p>
+              Use o número 940000000 ou aluna@example.com com a palavra-passe 00000. Os dados de ensaio
+              ficam neste navegador.
+            </p>
             <button className="primary" onClick={() => setModal('ticket')}>
               Abrir pedido de apoio
             </button>
@@ -1249,7 +1296,7 @@ function Academy() {
         </button>
       </div>
     );
-  if (!presentation || (!student && !publicPages.has(name)))
+  if ((!presentation && !accountPages.has(name)) || (!student && !publicPages.has(name)))
     return (
       <div className="loading" role="status">
         A carregar a Academia…
@@ -1265,7 +1312,7 @@ function Academy() {
       ) : name === 'entrar' ? (
         <Login {...{ id, login, act, busy }} />
       ) : ['registo', 'verificar', 'recuperar'].includes(name) ? (
-        <AccessSteps key={name} {...{ id, name, go, act, student }} />
+        <AccessSteps key={name} {...{ id, name, go, act, student, compact }} />
       ) : (compact && name === 'admin') || name === 'conciliacao' ? (
         <Accounts go={go} open={setModal} overview={name === 'admin'} />
       ) : name === 'editor' ? (

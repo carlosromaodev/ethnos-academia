@@ -256,7 +256,10 @@ async function loadGroup(group) {
   return root.content;
 }
 
+// Os passos de acesso são componentes React e dispensam o ficheiro de pranchas.
+const accessScreens = new Set(['AlM10L', 'AlD0a', 'AlM10b', 'AlD0b', 'AlM10e', 'AlD0d', 'AlMR']);
 export async function screen(id) {
+  if (accessScreens.has(id)) return '';
   if (prepared.has(id)) return prepared.get(id);
   const group = id.slice(0, 3);
   if (!templates.has(group))

@@ -39,6 +39,11 @@ function activateFields() {
 function render() {
   homeResize?.disconnect();
   const requested = location.hash.slice(1);
+  if(['entrar','recuperar','registo','verificacao','verificar'].includes(requested)){
+    if(requested==='entrar' && afterLogin)sessionStorage.setItem('ethnos.return',afterLogin);
+    location.replace('/academia.html#'+(requested==='verificacao'?'verificar':requested));
+    return;
+  }
   logout.hidden=!account;
   if (/^(cursos|comunidade)(\/|$)|^(curso|aula)\//.test(requested)) {location.replace('/legacy/#'+requested);return;}
   document.querySelector('#student-bar').hidden=!account;
@@ -115,7 +120,7 @@ window.addEventListener('hashchange',()=>{
 });
 let account = null;
 let academyCourses = [];
-let afterLogin = 'pessoa-alex';
+let afterLogin = '';
 const privatePages = new Set(['certificados','painel','mural','meus-cursos','aula','atividade','progresso','sala','pagamento','referencia','confirmacao','turma']);
 function comments() {
   try {return JSON.parse(localStorage.getItem('ethnos.mural.v2') || '[]');} catch {return [];}
@@ -124,25 +129,12 @@ async function sessionRequest(body) {
   const options = body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'};
   return fetch('/api/portal',options);
 }
-app.addEventListener('submit',async event=>{
-  if(event.target.id!=='access')return;
-  event.preventDefault();
-  const form=event.target, button=app.querySelector('[data-login]');
-  button.disabled=true;
-  try {
-    const response=await sessionRequest({action:'demo-login',phone:form.elements.phone.value});
-    const result=await response.json();
-    if(!response.ok) throw new Error(result.error || 'Não foi possível entrar.');
-    account=result.student;academyCourses=result.courses;location.hash=afterLogin;afterLogin='pessoa-alex';
-  } catch(error) {form.querySelector('[role=alert]').textContent=error.message;}
-  finally{button.disabled=false;}
-});
 const logout=navigation.querySelector('[data-action=logout]');
 logout.textContent='Terminar sessão';
 
 logout.onclick=async()=>{
   if(!(await sessionRequest({action:'logout'})).ok)return;
-  account=null;afterLogin='pessoa-alex';location.hash='entrar';render();
+  account=null;afterLogin='';location.hash='entrar';render();
 };
 async function startPortal() {
   try {const response=await sessionRequest();if(response.ok){const data=await response.json();account=data.student;academyCourses=data.courses;}} catch {}

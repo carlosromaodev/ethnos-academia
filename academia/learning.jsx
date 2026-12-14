@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   ChevronRight,
@@ -10,11 +10,10 @@ import {
   ChevronLeft,
 } from 'lucide-react';
 import { courses, read, save } from './data';
-import { Segments } from './discovery';
+import { Segments, profiles as people } from './discovery';
 import { Messages } from './widgets';
 
-const people = ['paulo-neto', 'luisa-kiala', 'joao-manuel', 'joao-manuel', 'luisa-kiala', 'marta-kiala'];
-const summaries = [
+export const summaries = [
   'Planear e conduzir um estudo de campo curto, da observação no terreno à escrita do relatório.',
   'Reconhecer diferentes contextos culturais e mediar conflitos no trabalho em equipa.',
   'Preparar uma entrevista, filmar no terreno e montar um primeiro documentário.',
@@ -22,6 +21,42 @@ const summaries = [
   'Identificar necessidades da comunidade e preparar uma proposta de intervenção.',
   'Organizar evidências e transformar notas de campo num relatório de investigação.',
 ];
+// As datas das turmas de demonstração usam o horário de Luanda.
+export function EnrolmentClock({ course, compact }) {
+  const [day, month] = course.date.split(' ');
+  const [hours, minutes] = course.time.split(':').map(Number);
+  const deadline = Date.UTC(2027, month === 'Jan' ? 0 : 1, Number(day), hours - 1, minutes);
+  const [time, setTime] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setTime(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.floor((deadline - time) / 1000));
+  const parts = [
+    Math.floor(seconds / 86400),
+    Math.floor(seconds / 3600) % 24,
+    Math.floor(seconds / 60) % 60,
+    seconds % 60,
+  ].map((n) => String(n).padStart(2, '0'));
+  if (!seconds) return <span className="course-clock">Prazo terminado</span>;
+  if (!compact)
+    return (
+      <span role="timer" className="course-clock">
+        {parts[0]}d {parts.slice(1).join(':')}
+      </span>
+    );
+  return (
+    <div role="timer" className="course-digits">
+      {parts.map((part, i) => (
+        <span key={i}>
+          <b key={part}>{part}</b>
+          <small>{['dias', 'h', 'min', 's'][i]}</small>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function CourseTabs({ index, open, programme, reviews }) {
   const [active, set] = useState('Programa');
   const course = courses[index];

@@ -27,7 +27,7 @@ document.addEventListener('click',event=>{
   const action=button.dataset.action;
   if(action==='close-menu'){navigation.close();return;}
   if(action==='recovery-help'){
-    accessNotice('Para entrar no perfil de demonstração, abra Entrar e confirme o número 940000000.',button.parentElement);
+    accessNotice('Para entrar no perfil de demonstração, use o número 940000000 e a palavra-passe 00000.',button.parentElement);
   }else if(action==='delivery'||action==='single'||action==='interest'){
     if(action!=='interest')for(const other of button.parentElement.querySelectorAll('[data-action="'+action+'"]'))other.setAttribute('aria-pressed','false');
     button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));

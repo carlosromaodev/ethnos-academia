@@ -39,6 +39,8 @@ export function adapt(view, id) {
     view.firstElementChild.classList.add('invitation-page');
   }
   if (id === 'AlM3') {
+    const days = [...view.querySelectorAll('span')].find((el) => el.textContent.trim() === 'dias');
+    days?.parentElement.parentElement.replaceWith(block('clock'));
     const help = view.querySelector('.enrol-bar').firstElementChild;
     bind(help, 'help');
     help.setAttribute('aria-label', 'Ajuda com a inscrição');
@@ -77,6 +79,12 @@ export function adapt(view, id) {
   if (id === 'AlD3' || id === 'AlD8')
     body.lastElementChild.firstElementChild.classList.add('course-main');
   if (id === 'AlD3') {
+    const time = [...view.querySelectorAll('span')].find((el) => el.textContent.trim() === '6d 14:32:08');
+    time?.replaceWith(block('clock'));
+    const seats = [...view.querySelectorAll('span')].find(
+      (el) => el.textContent.trim() === '9 de 24 livres',
+    );
+    if (seats) seats.parentElement.nextElementSibling?.replaceWith(block('seats'));
     const program = view.querySelector('[data-action="program"]')?.parentElement;
     if (program) program.classList.add('program-tabs');
   }

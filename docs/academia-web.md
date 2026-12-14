@@ -5,7 +5,7 @@ Revisão de 14 de Dezembro de 2026. A referência funcional continua a ser o [SD
 ## Como verificar
 
 1. Com as dependências instaladas, iniciar `npm run preview` e abrir a [Academia local](http://127.0.0.1:49828/academia.html#inicio).
-2. Usar um perfil de navegador sem dados da demonstração. Para entrar, basta confirmar o número de ensaio já preenchido.
+2. Usar um perfil de navegador sem dados da demonstração. O número de ensaio `940000000` vem preenchido. A palavra-passe `00000` é obrigatória. O e-mail fictício `aluna@example.com` é uma alternativa para a mesma conta de demonstração.
 3. Para executar a regressão com Python, Playwright e Chrome, usar `python tests/academia_web.py --layout` na raiz. A opção `--origin` aponta o mesmo teste para uma publicação. O teste usa um contexto isolado, um vídeo de amostra, a sessão de ensaio e armazenamento local.
 4. Abrir manualmente a introdução com movimento normal e reduzido, activar o filtro de área por teclado, percorrer os dois carrosséis, fechar uma janela com Escape e verificar o foco. No login em computador, pausar e retomar o mosaico.
 
@@ -15,8 +15,8 @@ As pranchas estão separadas por função e dispositivo em `academia`. Al, Ed e 
 
 | Região | Referências | Implementação e estado observado | Validação ainda necessária |
 |---|---|---|---|
-| Entrada e consentimento | M0c, Dhc, M10, M10L, D0a, MR | Entrada por telemóvel, recuperação de ensaio, ligação às preferências no rodapé. A01, A12 | Nenhuma recolha estatística opcional activada. Recuperação e política de produção dependem de D02 e D07 |
-| Registo | M10b–g, D0b–e | Dados, perfil, interesses opcionais, código, retrato fictício e cartão. A01, P01 | SMS, expiração e validação de identidade reais |
+| Entrada e consentimento | M0c, Dhc, M10, M10L, D0a, MR | Entrada com e-mail ou telefone e palavra-passe, visibilidade, opção de manter sessão no computador e recuperação de ensaio. Google apresenta uma conta fictícia e não inicia OAuth. A01, A12 | Nenhuma recolha estatística opcional activada. Recuperação e política de produção dependem de D02 e D07 |
+| Registo | M10b–g, D0b–e | Dados, perfil, interesses opcionais, código de seis casas `381947`, colagem e correcção, temporizador de reenvio e validade local de cinco minutos, retrato fictício e cartão. A01, P01 | SMS, expiração e validação de identidade reais |
 | Descoberta | M1–3, D1–3, D3b | Carrosséis, destaques, pesquisa, níveis, áreas, ordenação, vazio, favoritos e programas de seis cursos. A02, A03, A06 | Elegibilidade e lotação provenientes de serviços reais. A compra rápida usa a revisão comum |
 | Inscrição | M7, M14, D9–11, DP | Escolha da turma e método, envio simulado, referência persistente, em análise, confirmado, recusado e sem vaga. A04 | Conciliação real, concorrência, validade de documentos, prestações e cupões dependem de D03 e D08 |
 | Estudo | M5, M9, M15, D8, D12, DC | Excerto, retoma local, notas separadas, comentários, tarefas, materiais, membros e navegação entre cursos. A05–A07 | Aulas completas, baixa conectividade, avaliação, permissões de turma, moderação e sincronização entre contas |
@@ -30,5 +30,5 @@ As pranchas estão separadas por função e dispositivo em `academia`. Al, Ed e 
 ## Critérios de verificação
 
 - A verificação de largura percorre 30 vistas em 320, 390, 768, 1024, 1280 e 1728 píxeis. Distingue conteúdo que deve caber no ecrã de regiões com rolagem interna intencional.
-- O percurso integrado cobre filtragem vazia, favorito, entrada a partir do curso, turma alternativa, pedido recarregado, duas decisões de pagamento, aula, comentário, nota privada, certificado, editor, vídeo local, agenda, apoio, reembolso e criação de turma.
+- O percurso integrado verifica o login, a recuperação, a verificação e a conservação do código ao redimensionar. Cobre ainda filtragem vazia, favorito, entrada a partir do curso, turma alternativa, pedido recarregado, duas decisões de pagamento, aula, comentário, nota privada, certificado, editor, vídeo local, agenda, apoio, reembolso e criação de turma.
 - A validação funcional incide nas interacções exercitadas. As restantes condições da auditoria de produto exigem revisão individual antes de activar serviços reais. A publicação do frontend não autoriza cobranças nem certificação válida.

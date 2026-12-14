@@ -40,7 +40,12 @@ export function Segments({ items, value, select, label, icons = false }) {
   const strip = useRef(null);
   useLayoutEffect(() => {
     const box = strip.current;
+    const overflow = () => {
+      box.dataset.more = box.scrollWidth - box.scrollLeft > box.clientWidth + 2;
+    };
+    box.addEventListener('scroll', overflow, { passive: true });
     const update = () => {
+      overflow();
       const active = box.querySelector('[aria-pressed=true]');
       if (!active) return;
       const { offsetLeft: x, offsetWidth: w } = active;
@@ -51,8 +56,12 @@ export function Segments({ items, value, select, label, icons = false }) {
     };
     update();
     const observer = new ResizeObserver(update);
+    observer.observe(box);
     [...box.children].forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      box.removeEventListener('scroll', overflow);
+    };
   }, [value]);
   return (
     <div className={'segments ' + (icons ? 'subjects' : '')} ref={strip} role="group" aria-label={label}>
@@ -80,7 +89,7 @@ export function Segments({ items, value, select, label, icons = false }) {
     </div>
   );
 }
-const profiles = [
+export const profiles = [
   'paulo-neto',
   'luisa-kiala',
   'joao-manuel',
@@ -89,7 +98,24 @@ const profiles = [
   'marta-kiala',
 ];
 const ratings = ['4,9', '4,9', '4,8', '4,7', '4,9', '4,8'];
-const seats = [9, 4, 10, 12, 15, 18];
+export const seats = [9, 4, 10, 12, 15, 18];
+
+export function WebPhoto({ photo, avatar = false, size = '(max-width: 600px) 95vw, 33vw', ...props }) {
+  const src = 'academia/media/' + photo + '-';
+  const small = avatar ? 96 : 480;
+  const large = avatar ? 360 : 960;
+  return (
+    <img
+      alt=""
+      decoding="async"
+      className={'media-' + photo}
+      src={src + small + '.webp'}
+      srcSet={src + small + '.webp ' + small + 'w, ' + src + large + '.webp ' + large + 'w'}
+      sizes={avatar ? '30px' : size}
+      {...props}
+    />
+  );
+}
 
 export function Catalogue({
   filter,
@@ -218,10 +244,14 @@ export function Catalogue({
           <article key={c.n} data-course={c.n}>
             <a href={'#curso' + (c.n ? '-' + c.n : '')} aria-label={c.title}>
               <div className="course-photo">
-                <img src={'assets/' + c.photo + '.jpg'} alt="" />
+                <WebPhoto
+                  photo={c.photo}
+                  loading={c.n === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={c.n === 0 ? 'high' : 'auto'}
+                />
                 <small>{c.format}</small>
                 <span>
-                  <img src={'assets/' + profiles[c.n] + '.jpg'} alt="" />
+                  <WebPhoto photo={profiles[c.n]} avatar loading="lazy" />
                   {c.teacher}
                 </span>
               </div>
@@ -309,7 +339,7 @@ export function CourseRail({ learning = false }) {
           const progress = read('complete.' + n, false) ? 100 : [75, 42, 26, 12][i];
           return (
             <a key={n} href={'#' + (learning ? 'aula' : 'curso') + (n ? '-' + n : '')}>
-              <img alt="" loading="lazy" src={'assets/' + c.photo + '.jpg'} />
+              <WebPhoto photo={c.photo} loading="lazy" size="(max-width:600px) 80vw, 360px" />
               <div>
                 <span className="micro">
                   {learning ? (
@@ -347,7 +377,13 @@ export function Highlights() {
   return (
     <section className="highlights" aria-label="Destaques">
       {slides.map(([photo], i) => (
-        <img key={photo} alt="" src={'assets/' + photo + '.jpg'} data-active={active === i} />
+        <WebPhoto
+          key={photo}
+          photo={photo}
+          size="(max-width:999px) 94vw, 58vw"
+          fetchPriority={active === i ? 'high' : 'low'}
+          data-active={active === i}
+        />
       ))}
       <div className="slide-dots">
         {slides.map(([photo, label], i) => (

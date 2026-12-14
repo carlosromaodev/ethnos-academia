@@ -51,3 +51,8 @@ if (!markup.includes('name="description"'))
           '<style>@media (min-width:790px){#home-title{text-wrap:balance}}</style>\n</head>',
       ),
   );
+
+require('./academy-assets.cjs')().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

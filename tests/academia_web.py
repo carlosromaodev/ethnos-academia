@@ -16,6 +16,7 @@ def check_layout(page, base):
     page.emulate_media(reduced_motion='reduce')
     page.goto(base+'#entrar')
     page.wait_for_selector('[data-action=login]')
+    page.locator('[name=password]').fill('00000')
     page.locator('[data-action=login]').click()
     page.wait_for_selector('.rail')
     for width in sizes:
@@ -39,6 +40,90 @@ def check_layout(page, base):
             }""")
             assert not bad,(width,name,bad)
         print(width, len(routes), 'vistas sem transbordo lateral',flush=True)
+
+
+def check_access(p, base):
+    def go(name):
+        p.goto(base+'#'+name)
+        p.wait_for_function("n=>document.getElementById('academy').dataset.page===n",arg=name)
+    def click(selector):
+        p.locator(selector).first.click()
+    def paste_code(value):
+        p.locator('.code-grid input').first.evaluate("""(input,value)=>{
+            const data=new DataTransfer();
+            data.setData('text/plain',value);
+            input.dispatchEvent(new ClipboardEvent("paste",{clipboardData:data,bubbles:true,cancelable:true}));
+        }""",value)
+    p.set_viewport_size({'width':390,'height':844})
+    go('entrar')
+    expect(p.locator('[name=phone]')).to_have_value('940000000')
+    password=p.locator('[name=password]')
+    expect(password).to_be_empty()
+    click('[data-action=login]')
+    expect(password).to_be_focused()
+    password.fill('00000')
+    click('button:has-text("Mostrar")')
+    expect(password).to_have_attribute('type','text')
+    click('button:has-text("Ocultar")')
+    expect(password).to_have_attribute('type','password')
+    if '127.0.0.1' in base:
+        password.fill('incorrecta')
+        click('[data-action=login]')
+        expect(p.locator('#login-error')).to_contain_text('Verifique')
+        assert p.request.post(base.split('/academia.html')[0]+'/api/portal',
+            data={'action':'demo-login','phone':'940000000'}).status == 401
+    click('a[href="#recuperar"]')
+    click('[data-action=next]')
+    expect(p.locator('.code-grid input')).to_have_count(6)
+    p.locator('.code-grid input').first.press_sequentially('381')
+    p.keyboard.press('Backspace')
+    expect(p.locator('.code-grid input').nth(2)).to_have_value('')
+    p.keyboard.type('1948')
+    expect(p.locator('[role=alert]')).to_contain_text('incorrecto')
+    click('.code-channel')
+    expect(p.locator('.verify-destination')).to_contain_text('WhatsApp')
+    paste_code('381 947')
+    expect(p.locator('.code-actions')).to_contain_text('Número verificado')
+    click('[data-action=next]')
+    p.locator('[name=password]').fill('Exemplo2026')
+    p.locator('[name=repeat]').fill('Exemplo2026')
+    click('[data-action=next]')
+    click('[data-action=next]')
+    expect(p.locator('[name=phone]')).to_be_visible()
+    go('registo')
+    for _ in range(3):
+        click('[data-action=next]')
+    expect(p.locator('.code-grid input')).to_have_count(6)
+    expect(p.locator('.verify-summary')).to_be_visible()
+    p.locator('.code-grid input').first.press_sequentially('381947')
+    expect(p.locator('.code-actions')).to_contain_text('Número verificado')
+    p.locator('#accept-demo').check()
+    click('[data-action=next]')
+    expect(p.locator('.portraits')).to_be_visible()
+    click('[data-action=next]')
+    p.wait_for_selector('[data-view=AlM10f]')
+    p.set_viewport_size({'width':1440,'height':900})
+    go('verificar')
+    expect(p.locator('[data-view=AlD0d]')).to_be_visible()
+    cells=p.locator('.code-grid input')
+    assert cells.evaluate_all('(xs)=>xs.length===6 && xs.every(x=>x.offsetHeight===84 && x.offsetWidth===72)')
+    paste_code('381947')
+    expect(p.locator('.code-actions')).to_contain_text('Número verificado')
+    expect(p.locator('.portrait-step')).to_be_visible()
+    p.set_viewport_size({'width':390,'height':844})
+    expect(p.locator('[data-view=AlM10e]')).to_be_visible()
+    expect(cells.nth(5)).to_have_value('7')
+    expect(p.locator('.code-actions')).to_contain_text('Número verificado')
+    p.set_viewport_size({'width':1440,'height':900})
+    go('entrar')
+    click('.google-login')
+    click('dialog .secondary')
+    expect(p.locator('[name=phone]')).to_have_value('aluna@example.com')
+    p.locator('[name=remember]').check()
+    password.fill('00000')
+    password.press('Enter')
+    p.wait_for_selector('.rail')
+    print('Entrada, palavra-passe, código em seis casas, recuperação e registo verificados.',flush=True)
 
 
 def check_flows(p, base):
@@ -67,6 +152,7 @@ def check_flows(p, base):
     expect(p.locator('[data-a=acc]')).to_have_count(6)
     click('[data-action=enrol]')
     expect(p.locator('[name=phone]')).to_have_value('940000000')
+    p.locator('[name=password]').fill('00000')
     click('[data-action=login]')
     click('[data-action=cohort]')
     click('dialog button:has-text("Turma B")')
@@ -169,12 +255,12 @@ if __name__=='__main__':
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='chrome')
         errors=[]
-        for check in ([check_flows,check_layout] if args.layout else [check_flows]):
+        for check in ([check_access,check_flows,check_layout] if args.layout else [check_access,check_flows]):
             page=browser.new_page()
-            page.set_default_timeout(15000)
+            page.set_default_timeout(15000 if '127.0.0.1' in base else 60000)
             page.on('pageerror',lambda err:errors.append(str(err)))
             page.on('response',lambda r:errors.append(r.url) if r.status>=400 and not r.url.endswith('/api/portal') else None)
-            expect.set_options(timeout=12000)
+            expect.set_options(timeout=12000 if '127.0.0.1' in base else 30000)
             check(page,base)
             page.close()
         browser.close()

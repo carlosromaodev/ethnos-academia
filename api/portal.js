@@ -26,7 +26,11 @@ module.exports = function portal(req, res) {
   }
   const phone = String(body.phone || '').replace(/[\s()+-]/g,'').replace(/^244/,'');
   if (body.action === 'demo-login') {
-    if (phone !== '940000000' || phone !== academy.student.phone) return res.status(401).json({error:'Use o número da conta de demonstração: 940000000.'});
+    // Apenas a conta pública de ensaio usa estas credenciais.
+    const known = (phone === '940000000' && phone === academy.student.phone) || phone.toLowerCase() === 'aluna@example.com';
+    if (!known || typeof body.password !== 'string' || !same(body.password,'00000')) {
+      return res.status(401).json({error:'Verifique o e-mail ou telefone e a palavra-passe.'});
+    }
   } else if (body.action !== 'login' || !process.env.ETHNOS_PASSWORD || !same(phone,academy.student.phone) || !same(body.password,process.env.ETHNOS_PASSWORD)) {
     return res.status(401).json({error:'Verifique o telemóvel e a palavra-passe.'});
   }
