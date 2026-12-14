@@ -20,6 +20,7 @@ import {
 } from './learning';
 import { StaffNav, ClassPanel, Accounts, Invitation } from './roles';
 import { Login, AccessSteps } from './access';
+import { portraitOf, initials } from './portrait';
 import {
   Catalogue,
   CourseRail,
@@ -233,7 +234,7 @@ function Academy() {
     setGroup(value);
     save('group.' + index, value);
   }
-  function updateOrder(state) {
+  function updateOrder(state, hold = false) {
     const original = orderFor(index);
     if (
       original?.state === 'confirmado' ||
@@ -253,6 +254,7 @@ function Academy() {
     };
     save('order.' + index, next);
     setOrder(next);
+    if (hold) return;
     close();
     go('pedido', index);
   }
@@ -549,10 +551,20 @@ function Academy() {
       let props = {};
       if (a.src === 'assets/marta-kiala.jpg' && ['perfil', 'boasvindas', 'certificados'].includes(name)) {
         const personal = profile || read('demoProfile', null);
+        const src = portraitOf(personal);
+        const props = attributesToProps(a);
+        if (!src)
+          return (
+            <span className="initials-photo" style={props.style} data-avatar="initials">
+              {initials(personal.name)}
+            </span>
+          );
         return (
           <img
-            {...attributesToProps(a)}
-            src={'assets/' + (personal?.avatar || 'estudante-luana') + '.jpg'}
+            {...props}
+            src={src}
+            alt="Foto de perfil"
+            data-avatar={personal?.avatarData ? 'local' : 'sample'}
           />
         );
       }
@@ -1312,7 +1324,7 @@ function Academy() {
       ) : name === 'entrar' ? (
         <Login {...{ id, login, act, busy }} />
       ) : ['registo', 'verificar', 'recuperar'].includes(name) ? (
-        <AccessSteps key={name} {...{ id, name, go, act, student, compact }} />
+        <AccessSteps key={name} {...{ id, name, go, act, student, compact, refresh }} />
       ) : (compact && name === 'admin') || name === 'conciliacao' ? (
         <Accounts go={go} open={setModal} overview={name === 'admin'} />
       ) : name === 'editor' ? (
@@ -1340,8 +1352,12 @@ function Academy() {
         modal && (
           <Dialog
             key={modal}
+            payment={modal === 'payment' && method !== 'Transferência'}
             title={modal.startsWith('instructor:') ? 'Perfil do formador' : heading[modal] || 'Academia'}
-            close={close}
+            close={() => {
+              close();
+              if (modal === 'payment' && orderFor(index)?.state === 'analise') go('pedido', index);
+            }}
           >
             {overlay()}
           </Dialog>

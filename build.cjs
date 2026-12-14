@@ -26,9 +26,23 @@ require('esbuild').buildSync({
   bundle: true,
   minify: true,
   target: 'es2020',
-  outfile: 'dist/academia/site.js',
+  format: 'esm',
+  splitting: true,
+  outdir: 'dist/academia',
 });
 
+fs.copyFileSync('academia/refresh.js', 'dist/academia/refresh.js');
+for (const file of ['dist/index.html', 'dist/portal.html', 'dist/academia.html']) {
+  const html = fs.readFileSync(file, 'utf8');
+  if (!html.includes('academia/refresh.js'))
+    fs.writeFileSync(
+      file,
+      html.replace(
+        '</head>',
+        '<link rel="stylesheet" href="academia/refresh.css"><script src="academia/refresh.js" defer></script></head>',
+      ),
+    );
+}
 const home = 'dist/index.html';
 const description =
   'Formação, investigação e cultura, a partir de Angola. Conheça as cinco unidades da ETHNOS.';

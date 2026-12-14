@@ -253,7 +253,7 @@ function Home() {
     <View ref={rootRef} dataSet={{ motionEnabled: reduced ? 'no' : 'yes', mobile: mobile ? 'yes' : 'no' }} style={styles.root}>
       {!web && <StatusBar barStyle="dark-content" />}
       <Header {...layout} height={headerHeight} safe={safe.top} progress={pageProgress} go={go} />
-      <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} removeClippedSubviews={false}
+      <ScrollView ref={scrollRef} dataSet={{ ethnosScroll: 'home' }} onScroll={onScroll} scrollEventThrottle={16} removeClippedSubviews={false}
         style={styles.scroll} onContentSizeChange={(_, nextHeight) => { setPageHeight(nextHeight); }}
         contentContainerStyle={{ paddingBottom: safe.bottom }} keyboardShouldPersistTaps="handled">
         <Scene id="inicio" scroll={scroll} start={0} height={heroHeight} distance={heroDistance}>

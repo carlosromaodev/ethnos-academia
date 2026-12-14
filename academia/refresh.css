@@ -1,0 +1,117 @@
+html[data-ethnos-touch],
+html[data-ethnos-touch] body,
+html[data-ethnos-touch] [data-ethnos-scroll] {
+  overscroll-behavior-y: none;
+}
+[data-ethnos-pull] {
+  --fill: 0;
+  --pull-y: -62px;
+  position: fixed;
+  z-index: 2147483600;
+  top: env(safe-area-inset-top, 0px);
+  left: 50%;
+  pointer-events: none;
+  width: 54px;
+  height: 54px;
+  box-sizing: border-box;
+  padding: 3px;
+  border-radius: 50%;
+  background: #fbfaf7;
+  box-shadow:
+    0 3px 13px #1a16112b,
+    0 1px 4px #1a16111a;
+  transform: translate3d(-50%, var(--pull-y), 0);
+}
+[data-ethnos-pull][hidden] {
+  display: none;
+}
+[data-ethnos-pull] svg {
+  display: block;
+  overflow: visible;
+}
+[data-ethnos-pull] circle {
+  stroke-dashoffset: calc(100 - 100 * var(--fill));
+}
+[data-ethnos-pull] rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(0.48 + var(--fill) * 0.52));
+}
+[data-ethnos-pull] span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-ethnos-pull][data-state='ready'] svg {
+  animation: eth-ready 0.29s ease-out;
+}
+[data-ethnos-pull][data-state='cancel'] {
+  opacity: 0;
+  transform: translate3d(-50%, -60px, 0);
+  transition:
+    opacity 0.18s,
+    transform 0.2s ease-in;
+}
+[data-ethnos-pull][data-state='loading'] {
+  transition: transform 0.22s ease-out;
+}
+[data-ethnos-pull][data-state='loading'] circle {
+  transform-origin: center;
+  stroke-dasharray: 65 35;
+  animation: eth-loop 0.78s linear infinite;
+}
+[data-ethnos-pull][data-state='loading'] rect {
+  animation: eth-piece 0.66s ease-in-out infinite alternate;
+}
+[data-ethnos-pull] rect:nth-child(2) {
+  animation-delay: 65ms;
+}
+[data-ethnos-pull] rect:nth-child(3) {
+  animation-delay: 130ms;
+}
+[data-ethnos-pull] rect:nth-child(4) {
+  animation-delay: 195ms;
+}
+[data-ethnos-pull] rect:nth-child(5) {
+  animation-delay: 260ms;
+}
+[data-ethnos-pull][data-state='offline'] span {
+  width: auto;
+  height: auto;
+  clip-path: none;
+  left: 50%;
+  top: 60px;
+  transform: translateX(-50%);
+  background: #1a1611;
+  color: #fff;
+  font: 14px system-ui;
+  padding: 8px 12px;
+}
+@keyframes eth-ready {
+  50% {
+    transform: scale(1.09);
+  }
+}
+@keyframes eth-piece {
+  50% {
+    transform: scale(0.64);
+  }
+}
+@keyframes eth-loop {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ethnos-pull],
+  [data-ethnos-pull] * {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-ethnos-pull] rect {
+    transform: none;
+  }
+}

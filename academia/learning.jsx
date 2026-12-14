@@ -12,6 +12,7 @@ import {
 import { courses, read, save } from './data';
 import { Segments, profiles as people } from './discovery';
 import { Messages } from './widgets';
+import { PhotoPicker } from './portrait';
 
 export const summaries = [
   'Planear e conduzir um estudo de campo curto, da observação no terreno à escrita do relatório.',
@@ -161,6 +162,8 @@ export function TeacherList({ open }) {
   );
 }
 export function ProfileForm({ close, refresh }) {
+  const [preparing, setPreparing] = useState(false);
+  const [error, warn] = useState('');
   const [profile, set] = useState(() =>
     read('demoProfile', {
       name: 'Ana Manuel',
@@ -174,7 +177,12 @@ export function ProfileForm({ close, refresh }) {
       className="flow-step"
       onSubmit={(e) => {
         e.preventDefault();
-        save('demoProfile', profile);
+        if (preparing || !profile.name.trim()) return;
+        try {
+          save('demoProfile', profile);
+        } catch {
+          return warn('Sem espaço disponível para guardar a foto.');
+        }
         refresh(profile);
         close();
       }}
@@ -197,19 +205,13 @@ export function ProfileForm({ close, refresh }) {
           onChange={(e) => set({ ...profile, occupation: e.target.value })}
         />
       </label>
-      <div className="portraits">
-        {['luana', 'teresa', 'alex', 'nuno'].map((person) => (
-          <button
-            type="button"
-            key={person}
-            aria-pressed={profile.avatar === 'estudante-' + person}
-            onClick={() => set({ ...profile, avatar: 'estudante-' + person })}
-          >
-            <img alt={person} src={'assets/estudante-' + person + '.jpg'} />
-          </button>
-        ))}
-      </div>
-      <button className="primary" disabled={!profile.name.trim()}>
+      <PhotoPicker
+        profile={profile}
+        onBusy={setPreparing}
+        change={(patch) => set((old) => ({ ...old, ...patch }))}
+      />
+      {error && <p role="alert">{error}</p>}
+      <button className="primary" disabled={preparing || !profile.name.trim()}>
         Guardar alterações
       </button>
     </form>

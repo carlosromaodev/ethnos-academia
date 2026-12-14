@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   CircleAlert,
@@ -8,7 +8,10 @@ import {
   ShieldCheck,
   Smartphone,
   Upload,
-  X,
+  Banknote,
+  Store,
+  ArrowRight,
+  Download,
 } from 'lucide-react';
 import { courses, read, save } from './data';
 import { Segments } from './discovery';
@@ -25,13 +28,256 @@ export function alternativeGroup(course) {
   return course.group === 'B' ? 'C' : 'B';
 }
 
-export function Payment({ method, course, index, group, confirm }) {
+const expressIcon = 'academia/pay/express-icon.svg';
+const expressMark = 'academia/pay/express-flor.svg';
+const channels = [
+  ['ATM', Banknote, 'No caixa automático, escolha Pagamentos, depois Serviços por referência.'],
+  ['App do banco', Smartphone, 'Na aplicação do banco, procure Pagamentos de serviços por referência.'],
+  ['Express', null, 'No Multicaixa Express, escolha Pagamentos, depois Serviços.'],
+  ['Agente', Store, 'Num agente autorizado, peça o pagamento de serviços por referência.'],
+];
+function useSubmission(confirm, delay) {
+  const [pending, send] = useState(false);
+  const timer = useRef();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function submit() {
+    if (timer.current) return;
+    confirm('analise', true);
+    send(true);
+    timer.current = setTimeout(
+      () => confirm('analise'),
+      matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : delay,
+    );
+  }
+  return [pending, submit];
+}
+function ExpressPayment({ course, group, confirm }) {
+  const [number, change] = useState('940 000 000');
+  const [pending, start] = useSubmission(confirm, 3200);
+  const [error, warn] = useState('');
+  function submit(event) {
+    event.preventDefault();
+    if (pending) return;
+    if (!/^9\d{8}$/.test(number.replace(/\s/g, ''))) {
+      warn('Indique os nove dígitos do número de ensaio.');
+      event.currentTarget.querySelector('input').focus();
+      return;
+    }
+    start();
+  }
+  function format(raw) {
+    const digits = raw.replace(/\D/g, '').replace(/^244/, '').slice(0, 9);
+    change(digits.replace(/(\d{3})(?=\d)/g, '$1 '));
+    warn('');
+  }
+  return (
+    <form className="payment-sheet mcx" onSubmit={submit} aria-busy={pending} data-method="express">
+      <div className="mcx-strip">
+        <img src={expressIcon} alt="" width="44" height="44" />
+        <div>
+          <h2>
+            Multicaixa <i>express</i>
+          </h2>
+          <small>
+            {course.title} · Turma {group}
+          </small>
+        </div>
+        <strong>Kz {course.price}</strong>
+      </div>
+      <label className="mcx-label">
+        Número que vai aprovar o pagamento
+        <span>
+          <b>+244</b>
+          <input
+            aria-label="Número associado ao Express"
+            type="tel"
+            autoComplete="off"
+            inputMode="tel"
+            value={number}
+            placeholder="9XX XXX XXX"
+            readOnly={pending}
+            onChange={(e) => format(e.target.value)}
+            aria-invalid={!!error}
+          />
+        </span>
+      </label>
+      {error && <div role="alert">{error}</div>}
+      {pending && (
+        <div className="mcx-notification" role="status">
+          <img alt="" src={expressIcon} width="30" height="30" />
+          <div>
+            <small>
+              EXPRESS · SIMULAÇÃO <span>agora</span>
+            </small>
+            <b>ETHNOS Academia · Kz {course.price}</b>
+            <span>A aguardar aprovação na aplicação…</span>
+          </div>
+        </div>
+      )}
+      <button className="primary mcx-submit" disabled={pending}>
+        <img alt="" width="24" height="24" src={expressMark} />
+        <span>{pending ? 'A aguardar aprovação…' : 'Simular pagamento · Kz ' + course.price}</span>
+        {!pending && <ArrowRight />}
+      </button>
+      <small className="simulation-note">
+        Demonstração sem cobrança. O número fica neste ecrã e a aplicação Express não recebe pedidos.
+      </small>
+    </form>
+  );
+}
+
+function ReferencePayment({ course, group, index, confirm }) {
+  const [copied, mark] = useState('');
+  const [channel, select] = useState(null);
+  const [error, warn] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [pending, start] = useSubmission(confirm, 1100);
+  const validityKey = 'referenceUntil.' + index + '.' + group;
+  const [until] = useState(() => {
+    const saved = read(validityKey, 0);
+    return new Date(saved > Date.now() ? saved : Date.now() + 72 * 3600000);
+  });
+  useEffect(() => {
+    save(validityKey, until.getTime());
+  }, [validityKey, until]);
+  const valid = until.toLocaleString('pt-AO', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Africa/Luanda',
+  });
+  const reference = orderRef(index);
+  const rows = [
+    ['Entidade', '00 000'],
+    ['Referência', reference],
+    ['Montante', 'Kz ' + course.price],
+  ];
+  async function copy(label, value) {
+    warn('');
+    try {
+      await navigator.clipboard.writeText(value);
+      mark(label);
+    } catch {
+      warn('Seleccione o valor e use a opção Copiar do navegador.');
+    }
+  }
+  async function download() {
+    setBusy(true);
+    warn('');
+    try {
+      const { downloadReference } = await import('./reference-pdf');
+      await downloadReference({ rows, valid, course, group, reference });
+    } catch {
+      warn('Não foi possível guardar o PDF. Verifique a ligação e tente novamente.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="payment-sheet by-reference" data-method="reference">
+      <div className="ref-title">
+        <span className="micro">REFERÊNCIA MULTICAIXA</span>
+        <h2>
+          Pague no ATM <em>ou na app.</em>
+        </h2>
+        <small>
+          {course.title} · Turma {group}
+        </small>
+      </div>
+      <div className="ref-details">
+        {rows.map(([key, value], i) => (
+          <div key={key}>
+            <div>
+              <small>{key}</small>
+              <strong>{value}</strong>
+            </div>
+            {i < 2 && (
+              <button
+                type="button"
+                aria-label={'Copiar ' + key.toLowerCase()}
+                onClick={() => copy(key, value)}
+              >
+                {copied === key ? (
+                  <>
+                    <Check /> Copiado
+                  </>
+                ) : (
+                  'Copiar'
+                )}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="ref-time">
+        <svg width="26" height="26" viewBox="0 0 36 36" fill="none" strokeWidth="4" aria-hidden="true">
+          <circle cx="18" cy="18" r="15" stroke="#efe9df" />
+          <circle
+            cx="18"
+            cy="18"
+            r="15"
+            stroke="#8e2d1e"
+            pathLength="100"
+            strokeDasharray="92 100"
+            transform="rotate(-90 18 18)"
+          />
+        </svg>
+        <div>
+          <strong>Válida por 72 horas</strong>
+          <small>Até {valid} · Luanda</small>
+        </div>
+      </div>
+      <div className="ref-methods" role="group" aria-label="Onde pagar">
+        {channels.map(([label, Icon], i) => (
+          <button
+            type="button"
+            key={label}
+            aria-pressed={channel === i}
+            onClick={() => select(channel === i ? null : i)}
+          >
+            {Icon ? <Icon /> : <img src={expressMark} alt="" width="20" height="20" />}
+            {label}
+          </button>
+        ))}
+      </div>
+      {channel !== null && (
+        <div className="ref-help" role="status">
+          {channels[channel][2]}
+        </div>
+      )}
+      <small className="simulation-note">Demonstração · dados fictícios sem valor para pagamento.</small>
+      {error && <div role="alert">{error}</div>}
+      <div className="ref-actions">
+        <button type="button" onClick={download} disabled={busy}>
+          <Download />
+          {busy ? 'A guardar…' : 'Guardar PDF'}
+        </button>
+        <button type="button" className="primary" disabled={pending} onClick={start}>
+          {pending ? (
+            <>
+              <Check />A confirmar
+            </>
+          ) : (
+            <>
+              Já paguei <ArrowRight />
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+export function Payment(props) {
+  if (props.method === 'Multicaixa Express') return <ExpressPayment {...props} />;
+  if (props.method === 'Referência') return <ReferencePayment {...props} />;
+  return <Transfer {...props} />;
+}
+function Transfer({ course, index, group, confirm }) {
   const [copied, mark] = useState(false);
   const [proof, choose] = useState('');
   const [error, warn] = useState('');
   const reference = orderRef(index);
-  const express = method === 'Multicaixa Express',
-    transfer = method === 'Transferência';
   async function copy() {
     try {
       await navigator.clipboard.writeText(reference);
@@ -67,41 +313,22 @@ export function Payment({ method, course, index, group, confirm }) {
           Total <b>Kz {course.price}</b>
         </div>
       </div>
-      {express ? (
-        <>
-          <div className="line-icon">
-            <Smartphone /> Número associado ao Express
-          </div>
-          <div className="number">+244 940 000 000</div>
-          <p>
-            Confirme o valor para simular o envio do pedido. Não vai receber uma solicitação de pagamento.
-          </p>
-        </>
-      ) : (
-        <>
-          <div className="line-icon">
-            <FileText />
-            Referência de ensaio
-          </div>
-          <button type="button" className="copy-row" onClick={copy}>
-            {reference}
-            {copied ? <Check /> : <Clipboard />}
-          </button>
-          {!transfer && (
-            <p>Esta referência só identifica um pedido local e não é aceite no Multicaixa.</p>
-          )}
-          {transfer && (
-            <label className="upload-proof">
-              <Upload />
-              {proof || 'Seleccionar comprovativo fictício'}
-              <input type="file" accept="image/jpeg,image/png,application/pdf" onChange={upload} />
-              <small>PDF ou imagem até 5 MB · Não é enviado.</small>
-            </label>
-          )}
-        </>
-      )}
+      <div className="line-icon">
+        <FileText />
+        Referência de ensaio
+      </div>
+      <button type="button" className="copy-row" onClick={copy}>
+        {reference}
+        {copied ? <Check /> : <Clipboard />}
+      </button>
+      <label className="upload-proof">
+        <Upload />
+        {proof || 'Seleccionar comprovativo fictício'}
+        <input type="file" accept="image/jpeg,image/png,application/pdf" onChange={upload} />
+        <small>PDF ou imagem até 5 MB · Não é enviado.</small>
+      </label>
       {error && <p role="alert">{error}</p>}
-      <button className="primary" disabled={transfer && !proof} onClick={() => confirm('analise')}>
+      <button className="primary" disabled={!proof} onClick={() => confirm('analise')}>
         Simular pedido · Kz {course.price}
       </button>
     </div>

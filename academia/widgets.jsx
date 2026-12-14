@@ -3,9 +3,33 @@ import { X, CheckCircle2, Send, NotebookPen } from 'lucide-react';
 import { Segments } from './discovery';
 import { read, save } from './data';
 
-export function Dialog({ title, close, children }) {
+export function Dialog({ title, close, children, payment = false }) {
   const ref = useRef(null);
   const closing = useRef(false);
+  const drag = useRef(null);
+  function beginDrag(e) {
+    if (!payment || e.target.closest('button') || !matchMedia('(max-width:620px)').matches) return;
+    drag.current = { origin: e.clientY, distance: 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function moveDrag(e) {
+    if (!drag.current) return;
+    const distance = Math.max(0, e.clientY - drag.current.origin);
+    drag.current.distance = distance;
+    ref.current.style.transform = 'translateY(' + distance + 'px)';
+  }
+  function endDrag(e) {
+    if (!drag.current) return;
+    const distance = drag.current.distance;
+    drag.current = null;
+    if (distance > 110 && e.type === 'pointerup') return dismiss();
+    ref.current.style.transform = '';
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      ref.current.animate([{ transform: 'translateY(' + distance + 'px)' }, { transform: 'none' }], {
+        duration: 260,
+        easing: 'ease-out',
+      });
+  }
   function dismiss() {
     if (closing.current) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return close();
@@ -13,7 +37,7 @@ export function Dialog({ title, close, children }) {
     const sheet = matchMedia('(max-width:620px)').matches;
     const leave = ref.current.animate(
       [
-        { transform: 'none', opacity: 1 },
+        { transform: ref.current.style.transform || 'none', opacity: 1 },
         { transform: sheet ? 'translateY(100%)' : 'translateY(10px) scale(.98)', opacity: 0 },
       ],
       { duration: 175, easing: 'ease-in', fill: 'forwards' },
@@ -30,6 +54,7 @@ export function Dialog({ title, close, children }) {
   return (
     <dialog
       aria-label={title}
+      className={payment ? 'bank-dialog' : undefined}
       ref={ref}
       onCancel={(e) => {
         e.preventDefault();
@@ -47,8 +72,13 @@ export function Dialog({ title, close, children }) {
           dismiss();
       }}
     >
-      <header>
-        <h2>{title}</h2>
+      <header
+        onPointerDown={beginDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        {!payment && <h2>{title}</h2>}
         <button onClick={dismiss} aria-label="Fechar">
           <X />
         </button>

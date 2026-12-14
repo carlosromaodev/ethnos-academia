@@ -10,7 +10,9 @@ import {
   LockKeyhole,
   UserRound,
 } from 'lucide-react';
-import { read, save } from './data';
+import { read, save, screen } from './data';
+import { PhotoPicker } from './portrait';
+import { expandAction } from './expand';
 import { Dialog } from './widgets';
 
 const units = [
@@ -134,6 +136,15 @@ export function Login({ login, busy, act, id }) {
   const [shown, reveal] = useState(false);
   const [error, warn] = useState('');
   const [google, openGoogle] = useState(false);
+  const loginHeader = useRef(null);
+  useEffect(() => {
+    const pin = () => {
+      if (loginHeader.current) loginHeader.current.dataset.scrolled = scrollY > 2;
+    };
+    pin();
+    window.addEventListener('scroll', pin, { passive: true });
+    return () => window.removeEventListener('scroll', pin);
+  }, []);
   const contact = useRef(null);
   const pass = useRef(null);
   async function submit(event) {
@@ -159,7 +170,7 @@ export function Login({ login, busy, act, id }) {
     <div className="access-page academy-view" data-view={id}>
       <Identity />
       <section className="access-form">
-        <header>
+        <header ref={loginHeader}>
           <a className="access-back" href="#catalogo" aria-label="Voltar ao catálogo">
             <ArrowLeft />
           </a>
@@ -341,29 +352,6 @@ function Code({ profile, code, setCode, error, warning }) {
         Código por {channel} para +244 940 <span className="masked">•••</span>
         <span className="unmasked">000</span> 000.
       </p>
-      {profile && (
-        <div className="mini-pass">
-          <img src={'academia/media/' + profile.avatar + '-96.webp'} alt="" />
-          <div>
-            <strong>{profile.name}</strong>
-            <div>
-              <span>{profile.occupation}</span>
-              {profile.interests.length > 0 && (
-                <span>
-                  {profile.interests[0]}
-                  {profile.interests.length > 1 ? ' +' + (profile.interests.length - 1) : ''}
-                </span>
-              )}
-              {verified && (
-                <span className="valid">
-                  <Check /> verificado
-                </span>
-              )}
-            </div>
-          </div>
-          <small>EA-2026</small>
-        </div>
-      )}
       <div
         role="group"
         aria-label="Código de confirmação com seis dígitos"
@@ -462,7 +450,7 @@ function Code({ profile, code, setCode, error, warning }) {
     </div>
   );
 }
-export function AccessSteps({ id, name, go, act, student, compact }) {
+export function AccessSteps({ id, name, go, act, student, compact, refresh }) {
   const recovery = name === 'recuperar';
   const [step, setStep] = useState(name === 'verificar' ? 3 : 0);
   const [profile, setProfile] = useState(() =>
@@ -470,13 +458,15 @@ export function AccessSteps({ id, name, go, act, student, compact }) {
       name: 'Ana Manuel',
       occupation: 'Trabalhadora',
       interests: ['Investigação'],
-      avatar: 'estudante-luana',
+      avatar: null,
     }),
   );
   const [error, warning] = useState('');
   const [code, setCode] = useState('');
   const [terms, consent] = useState(false);
-  const set = (patch) => setProfile({ ...profile, ...patch });
+  const [preparing, setPreparing] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const set = (patch) => setProfile((old) => ({ ...old, ...patch }));
   const verifying = recovery ? step === 1 : step === 3;
   const verified = code === demoCode;
   const combined = !recovery && verifying && !compact;
@@ -486,8 +476,9 @@ export function AccessSteps({ id, name, go, act, student, compact }) {
     setStep(n);
     window.scrollTo(0, 0);
   };
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
+    if (preparing || leaving) return;
     warning('');
     if (verifying && code !== demoCode) {
       warning(
@@ -504,18 +495,39 @@ export function AccessSteps({ id, name, go, act, student, compact }) {
         return warning('As palavras-passe não coincidem.');
       e.target.reset();
     }
-    if (!recovery && (step === 4 || combined)) {
-      save('demoProfile', profile);
-      return go('boasvindas');
+    if (recovery) {
+      if (step === 3) return go(student ? 'perfil' : 'entrar');
+      return advance(step + 1);
     }
-    if (recovery && step === 3) return go(student ? 'perfil' : 'entrar');
-    advance(step + 1);
+    const final = step === 4 || combined;
+    const skip = e.nativeEvent.submitter?.name === 'skipPhoto';
+    const submitter = e.currentTarget.querySelector('[data-action=next]');
+    setLeaving(true);
+    try {
+      if (final) await screen(compact ? 'AlM10f' : 'AlD0e');
+      if (!submitter.isConnected) return;
+      await expandAction(submitter, () => {
+        if (!final) return advance(step + 1);
+        const next = {
+          ...profile,
+          name: profile.name.trim(),
+          ...(skip ? { avatar: null, avatarData: null } : {}),
+        };
+        save('demoProfile', next);
+        refresh(next);
+        go('boasvindas');
+      });
+    } catch {
+      warning('Não foi possível concluir. Verifique a ligação e o espaço disponível neste navegador.');
+    } finally {
+      setLeaving(false);
+    }
   }
   const titles = recovery
     ? ['Recuperar acesso', 'Confirme o seu número', 'Nova palavra-passe', 'Acesso revisto']
     : ['Como se chama?', 'O que faz?', 'O que quer aprender?', 'Confirme o seu número', 'Mostre quem é.'];
   return (
-    <div className="academy-view flow-page" data-view={id} data-verifying={verifying}>
+    <div className="academy-view flow-page" data-view={id} data-verifying={verifying} aria-busy={leaving}>
       <header>
         <button
           type="button"
@@ -558,6 +570,8 @@ export function AccessSteps({ id, name, go, act, student, compact }) {
                     </span>
                     <span className="phone-step">Verificação</span>
                   </>
+                ) : !recovery && step === 4 ? (
+                  'FOTO DE PERFIL · ÚLTIMO PASSO'
                 ) : recovery ? (
                   'RECUPERAÇÃO · DEMONSTRAÇÃO'
                 ) : (
@@ -684,19 +698,7 @@ export function AccessSteps({ id, name, go, act, student, compact }) {
             {!recovery && (step === 4 || (combined && verified)) && (
               <div className="portrait-step">
                 {combined && <div className="micro">PASSO 05 · FOTO DE PERFIL</div>}
-                <p>Escolha um retrato fictício para o seu cartão.</p>
-                <div className="portraits">
-                  {['luana', 'teresa', 'alex', 'nuno'].map((person) => (
-                    <button
-                      type="button"
-                      key={person}
-                      aria-pressed={profile.avatar === 'estudante-' + person}
-                      onClick={() => set({ avatar: 'estudante-' + person })}
-                    >
-                      <img alt={person} src={'academia/media/estudante-' + person + '-360.webp'} />
-                    </button>
-                  ))}
-                </div>
+                <PhotoPicker profile={profile} change={set} onBusy={setPreparing} />
               </div>
             )}
             {!verifying && error && <p role="alert">{error}</p>}
@@ -710,42 +712,37 @@ export function AccessSteps({ id, name, go, act, student, compact }) {
               >
                 <ArrowLeft />
               </button>
-              <button className="primary" data-action="next">
+              <button
+                className="primary"
+                data-action="next"
+                disabled={preparing || leaving || (!recovery && step === 0 && !profile.name.trim())}
+              >
                 {recovery && step === 3
                   ? 'Concluir'
                   : step === 4 || (combined && verified)
-                    ? 'Guardar e concluir'
+                    ? combined
+                      ? 'Criar conta'
+                      : 'Guardar e concluir'
                     : verifying
-                      ? 'Confirmar código'
+                      ? recovery
+                        ? 'Confirmar código'
+                        : 'Criar conta'
                       : 'Continuar'}
                 <ArrowRight />
               </button>
             </div>
+            {!recovery && step === 4 && (
+              <button
+                className="skip-photo"
+                type="submit"
+                name="skipPhoto"
+                disabled={preparing || leaving}
+              >
+                Saltar por agora
+              </button>
+            )}
           </form>
         </section>
-        {!recovery && (
-          <aside>
-            <span className="micro">O SEU CARTÃO</span>
-            <div className="id-card">
-              <section className="card-brand">
-                <Brand academy light size={24} />
-                <span>CARTÃO DE ESTUDANTE</span>
-              </section>
-              <div>
-                <img width="64" src={'academia/media/' + profile.avatar + '-360.webp'} alt="" />
-                <div>
-                  <b>{profile.name}</b>
-                  <small className="card-contact">aluna@example.com · +244 940 000 000</small>
-                  <div className="card-tags">
-                    <span>{profile.occupation}</span>
-                    <span>{profile.interests[0] || 'Academia'}</span>
-                    {(verified || step === 4) && <span className="verified-chip">✓ verificado</span>}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </aside>
-        )}
       </div>
     </div>
   );
