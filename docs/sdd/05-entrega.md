@@ -49,3 +49,17 @@ Todos pendentes. Automatizar invariantes no domínio, concorrência com PostgreS
 | T14 | A12 G04 | Simular mercado sem aprovação, fornecedor novo e alteração de termos. Venda bloqueada até validação, versão anterior preservada. |
 
 Para cada execução guardar versão do SDD, revisão de código, ambiente, dados sintéticos, responsável, resultado esperado e observado, evidências expurgadas de dados pessoais, riscos, correcção e repetição. Distinguir testes simulados de validação real. Nenhum destes cenários foi executado nesta fase documental.
+
+### Ensaio de login com Google (A01, A12, D02)
+
+14/12/2026 · Proposta de teste técnico, não decisão de produção. O Supabase Auth
+valida a identidade Google com PKCE, num projecto de teste e apenas em
+Vercel Preview. A sessão do ensaio é separada da conta de demonstração.
+Não cria matrículas, não vincula contas existentes e não concede papéis.
+O Google deve pedir só identificação básica; não enviar dados de alunos reais.
+Mantêm-se pendentes D02, revisão de privacidade e ligação ao cadastro definitivo.
+
+Aceitação do ensaio: uma conta de teste autorizada entra, vê apenas o próprio
+e-mail e termina a sessão; cancelar ou voltar sem iniciar o fluxo não autentica;
+sem configuração ou em produção, a rota não fica disponível. Remover as
+variáveis do Preview desliga o ensaio.

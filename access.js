@@ -5,6 +5,17 @@ function accessNotice(text, parent=app.querySelector('.frame') || app) {
   output.textContent=text;output.scrollIntoView({block:'nearest'});
 }
 function setupAccess(key) {
+  if(key==='entrar'){
+    const form=app.querySelector('#access');
+    fetch('/api/ethnos-google?action=available',{cache:'no-store'}).then(response=>{
+      if(response.status!==204 || !form?.isConnected || form.querySelector('[data-google-preview]'))return;
+      const link=document.createElement('a');
+      link.href='/api/ethnos-google';
+      link.dataset.googlePreview='';
+      link.textContent='Entrar com Google (teste)';
+      form.append(link);
+    }).catch(()=>{});
+  }
   if(key==='painel'){
     for(const link of app.querySelectorAll('.section-8 a[href="#mural"]'))if(link.textContent.trim()==='Responder')link.href='#conversa-guia';
     const ids={AM:'alex',NS:'nuno',TC:'teresa',PN:'paulo',PE:'paulo'};
