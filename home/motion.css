@@ -92,5 +92,3 @@
 @keyframes ethnos-unit-flip { from {transform:perspective(600px) rotateX(180deg)} to {transform:perspective(600px) rotateX(360deg)} }
 @keyframes ethnos-rec { 0%,100% {opacity:1} 50% {opacity:.25} }
 @keyframes ethnos-grain { from {transform:translateY(0)} to {transform:translateY(2px)} }
-
-[data-course-cohort] { writing-mode: vertical-rl; transform: rotate(180deg); }

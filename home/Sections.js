@@ -126,25 +126,16 @@ function CourseCountdown({ starts }) {
 }
 
 function CourseCard({ item, mobile }) {
-  const [day, month] = item.date.split(' ');
   return (
-    <View style={[styles.card, { flexDirection: 'row' }]}>
-      <View style={[styles.courseDate, { width: mobile ? 48 : 64 }]}>
-        <View style={{ alignItems: 'center', gap: 4 }}>
-          <Text style={[styles.date, { color: colors.paper, fontSize: mobile ? 25 : 32, lineHeight: mobile ? 27 : 34 }]}>{day}</Text>
-          <Label color={colors.paper}>{month}</Label>
-        </View>
-        <Text style={styles.courseCaption} dataSet={{ courseCohort: 1 }}>
-          {mobile ? item.cohort.split(' · ')[0] : item.cohort}
-        </Text>
-      </View>
+    <View style={styles.card}>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <View style={{ height: mobile ? 125 : 150 }}>
-          <Photo source={item.image} />
+        <PhotoPanel source={item.image} style={{ height: mobile ? 184 : 212, justifyContent: 'flex-end', padding: 17 }}
+          shades={['rgba(22,14,8,.03)', 'rgba(22,14,8,.12)', 'rgba(22,14,8,.89)']} locations={[0,.31,1]}>
           <Label color={colors.ink} style={styles.courseBadge}>{item.format}</Label>
-        </View>
+          <Title size={mobile ? 21 : 24} level={3} color={colors.paper}>{item.title}</Title>
+        </PhotoPanel>
         <View style={[styles.cardBody, { flex: 1 }]}>
-          <Title size={mobile ? 18 : 21} level={3}>{item.title}</Title>
+          <Label color={colors.red}>{item.date} · {item.cohort}</Label>
           <View style={[styles.row, { alignItems: 'center', gap: 9, marginTop: 'auto' }]}>
             <Photo source={item.avatar} style={{ width: mobile ? 26 : 30, height: mobile ? 26 : 30 }} />
             <View style={{ flex: 1 }}>
@@ -154,14 +145,14 @@ function CourseCard({ item, mobile }) {
           </View>
           <View style={[styles.spread, styles.divided, { alignItems: 'baseline', flexWrap: 'wrap', gap: 4 }]}>
             <Text style={styles.price}>Kz {item.price}</Text>
-            <Label style={{ letterSpacing: 0 }}>ou 2 × {item.installment}</Label>
+            <Label style={{ letterSpacing: 0 }}>Pagamento único</Label>
           </View>
           <View style={[styles.row, { gap: 4, flexWrap: 'wrap' }]}>
             {['Express', 'Referência', 'Transferência'].map((tag, index) => <Label key={tag} color={colors.ink}
               style={[styles.tag, { backgroundColor: index ? colors.neutral : colors.gold }]}>{tag}</Label>)}
           </View>
           <CourseCountdown starts={item.starts} />
-          <Action href={academy(item.route)} tone="red" arrow compact style={styles.full}>Inscrever</Action>
+          <Action href={academy(item.route)} tone="red" arrow compact style={styles.full}>Ver curso</Action>
         </View>
       </View>
     </View>
@@ -464,7 +455,7 @@ export function Footer({ layout, bind, go, reduced, visible }) {
             <Label color={colors.sand}>UNIDADES</Label>
             {units.map(unit => <View key={unit.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
               <Symbol size={14} unit={unit} />
-              <Action href={unit.id === 'academia' ? academy() : '#' + unit.id}
+              <Action href={unit.id === 'academia' ? academy('inicio') : '#' + unit.id}
                 onPress={unit.id === 'academia' ? undefined : go(unit.id)} tone="whiteText" compact>{unit.name}</Action>
             </View>)}
           </View>
@@ -506,8 +497,6 @@ const styles = StyleSheet.create({
   tag: { borderWidth: 1, borderColor: colors.line, paddingHorizontal: 7, paddingVertical: 3, letterSpacing: 0, fontSize: 10 },
   compactText: { fontSize: 14, lineHeight: 20 },
   card: { flex: 1, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
-  courseDate: { backgroundColor: colors.red, paddingVertical: 11, justifyContent: 'space-between', alignItems: 'center' },
-  courseCaption: { color: '#F0D9D3', fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.5, padding: 4 },
   courseBadge: { position: 'absolute', top: 10, left: 10, backgroundColor: colors.paper, paddingHorizontal: 6, paddingVertical: 3, letterSpacing: .2 },
   cardBody: { padding: 13, gap: 9 },
   full: { alignSelf: 'stretch' },

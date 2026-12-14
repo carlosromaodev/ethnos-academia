@@ -84,8 +84,8 @@ export function BlockMark({ size, progress, reduced, mobile, footer = false }) {
 }
 
 export function Hero({ mobile, inset, width, height, progress, reduced, go }) {
-  const markSize = mobile ? Math.min(width * .59, height * .41, 320) : Math.min(width * .35, height * .56, 480);
-  const titleSize = mobile ? Math.max(31, Math.min(width * .098, 55)) : Math.min(width * .059, height * .095, 76);
+  const markSize = mobile ? Math.min(width * .59, height * .41, Math.max(152, height - 385), 320) : Math.min(width * .35, height * .56, 480);
+  const titleSize = mobile ? Math.max(31, Math.min(width * .098, height * .062, 55)) : Math.min(width * .059, height * .095, 76);
   const drift = reduced || web ? null : { transform: [{ translateY: interpolate(progress, [0, 1], [0, mobile ? -60 : -80]) }],
     opacity: interpolate(progress, mobile ? [0, .3, .55] : [0, .5, .75], [1, 1, 0]) };
   const cue = useRef(new Animated.Value(0)).current;
@@ -100,7 +100,7 @@ export function Hero({ mobile, inset, width, height, progress, reduced, go }) {
   }, [cue, mobile, reduced]);
   const cta = (
     <View dataSet={mobile ? { motion: 'hero-actions' } : undefined}>
-      <Enter reduced={reduced} delay={mobile ? 500 : 550} duration={mobile ? 800 : 900}
+      <Enter reduced={reduced} delay={mobile ? 500 : 550} duration={mobile ? 800 : 900} distance={mobile ? 0 : 24}
         style={{ flexDirection: mobile ? 'column' : 'row', flexWrap: mobile ? 'nowrap' : 'wrap', gap: 8 }}>
         <Action href={academy()} tone="red" icon="graduation" arrow style={mobile ? styles.full : styles.heroAction}>Explorar cursos</Action>
         <View dataSet={mobile ? { motion: 'service-anchor' } : undefined}>
@@ -111,7 +111,7 @@ export function Hero({ mobile, inset, width, height, progress, reduced, go }) {
     </View>
   );
   return (
-    <Section inset={inset} style={[styles.hero, mobile ? styles.mobileHero : styles.desktopHero]}>
+    <Section inset={inset} style={[styles.hero, mobile ? [styles.mobileHero, height < 610 && {paddingTop: 13, gap: 8, paddingBottom: 13}] : styles.desktopHero]}>
       <Animated.View dataSet={{ motion: 'hero-copy' }} style={[styles.heroCopy, !mobile && { flex: 1 }, drift]}>
         <Enter reduced={reduced} delay={mobile ? 150 : 200} duration={mobile ? 700 : 800}><Label>INSTITUIÇÃO ANGOLANA</Label></Enter>
         <Enter reduced={reduced} delay={mobile ? 300 : 350} duration={mobile ? 800 : 900}>
