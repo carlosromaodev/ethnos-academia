@@ -64,6 +64,10 @@ const remendos = {
   Curso: [
     [/<img src="\{\{ k\.im \}\}" alt="" style="([^"]*)">/g,
       '<video data-previa="7" data-modo="parar" data-inicio="{{ k.vi }}" src="{{ k.vid }}" poster="{{ k.im }}" preload="auto" playsinline="" autoplay="" aria-label="Prévia do curso" style="$1"></video><span class="ea-previa-fim" role="status">Prévia · o curso completo abre com a inscrição</span>'],
+    // «Ver grátis»: a aula grátis passa a tocar o vídeo verdadeiro, com som.
+    [/<img src="\{\{ k\.gi \}\}" alt="" style="([^"]*)">/g,
+      '<video ref="{{ videoG }}" src="{{ k.gvid }}" poster="{{ k.gi }}" playsinline="" preload="metadata" aria-label="Aula grátis" style="$1"></video>'],
+    [/Aula grátis, \{\{ tG \}\} de 08:20/g, 'Aula grátis, {{ tG }} de {{ durG }}'],
   ],
   // A aula passa a ter um <video> verdadeiro no lugar da fotografia, e a barra
   // de posição segue a duração do vídeo.

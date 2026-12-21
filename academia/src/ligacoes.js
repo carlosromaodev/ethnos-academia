@@ -177,11 +177,42 @@ export const ligacoes = {
   },
 
   // Curso: o vídeo de prévia no topo, em vez da fotografia.
+  // «Ver grátis» toca o vídeo verdadeiro da primeira aula.
   Curso: B => class extends B {
+    constructor(p) {
+      super(p);
+      this.durG = 0;
+      this.anda = () => {};
+      this.videoG = el => {
+        if (el === this.vg) return;
+        this.vg = el;
+        if (!el) return;
+        el.ontimeupdate = () => this.setState({ tg: Math.floor(el.currentTime) });
+        el.onloadedmetadata = () => { this.durG = Math.floor(el.duration) || 0; this.forceUpdate(); };
+        el.onplay = () => this.setState({ toca: true });
+        el.onpause = () => this.setState({ toca: false });
+        el.onended = () => this.setState({ toca: false });
+        // Aberto por um toque: pode começar já, com som.
+        if (this.querTocar) { this.querTocar = false; el.play().catch(() => this.setState({ toca: false })); }
+      };
+      this.verG = () => {
+        document.querySelectorAll('video[data-previa]').forEach(v => v.pause());
+        this.querTocar = true;
+        if (this.vg) { this.vg.currentTime = 0; this.vg.play().catch(() => {}); this.querTocar = false; }
+        this.setState({ gr: true, tg: 0, toca: true });
+      };
+      this.tocarG = () => { const el = this.vg; if (!el) return; if (el.paused) el.play().catch(() => {}); else el.pause(); };
+      this.fecharG = () => { if (this.vg) this.vg.pause(); this.setState({ gr: false, toca: false }); };
+    }
     renderVals() {
       const o = super.renderVals();
       const slug = (courses.find(c => c.curso === this.props.curso) || courses[0]).slug, v = VIDEOS[slug];
-      return { ...o, k: { ...(o.k || {}), vid: v.src + '#t=' + v.inicio, vi: v.inicio } };
+      const t = this.v().tg || 0, d = this.durG, mmss = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+      return {
+        ...o, videoG: this.videoG, verG: this.verG, tocarG: this.tocarG, fecharG: this.fecharG,
+        k: { ...(o.k || {}), vid: v.src + '#t=' + v.inicio, vi: v.inicio, gvid: v.src },
+        tG: mmss(t), durG: d ? mmss(d) : '--:--', pctG: d ? Math.min(100, t / d * 100) + '%' : '0%',
+      };
     }
   },
 
