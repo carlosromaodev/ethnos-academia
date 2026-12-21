@@ -57,16 +57,24 @@ const remendos = {
   // Texto pedido: «Cursos e turma» em vez de «Cursos em turma».
   AcessoDesktop: [[/Cursos em turma,/g, 'Cursos e turma,']],
   'M10-Boas-vindas': [[/Cursos em turma,/g, 'Cursos e turma,']],
-  // Catálogo: a fotografia de cada curso passa a prévia de 3 s em ciclo, do vídeo do curso.
+  // Catálogo: a fotografia de cada curso é a capa; quando se pára de deslizar, o
+  // cartão mais à vista toca 3 s do vídeo do curso e volta à capa.
   Catalogo: [
+    // Cursos sem turma (escrita, consultoria): abrem logo depois do pagamento.
+    [/Começa a (20 Jan|9 Mar)/g, 'Acesso imediato'],
     [/<img src="\/_blob\/([a-f0-9]{32})" alt="" style="([^"]*)">/g, (m, b, st) => cartoes[b]
-      ? `<video data-previa="3" data-modo="ciclo" data-inicio="${VIDEOS[cartoes[b]].inicio}" src="${VIDEOS[cartoes[b]].src}#t=${VIDEOS[cartoes[b]].inicio}" poster="/_blob/${b}" preload="metadata" playsinline="" aria-hidden="true" style="${st}"></video>`
+      ? `<video data-previa="3" data-modo="parada" data-inicio="${VIDEOS[cartoes[b]].inicio}" src="${VIDEOS[cartoes[b]].src}#t=${VIDEOS[cartoes[b]].inicio}" poster="/_blob/${b}" preload="metadata" playsinline="" aria-hidden="true" style="${st}"></video>`
       : m],
   ],
   // Curso: o vídeo toca sozinho no topo durante 7 s e pára; o resto abre com a inscrição.
   Curso: [
     [/<img src="\{\{ k\.im \}\}" alt="" style="([^"]*)">/g,
       '<video data-previa="7" data-modo="parar" data-inicio="{{ k.vi }}" src="{{ k.vid }}" poster="{{ k.im }}" preload="auto" playsinline="" autoplay="" aria-label="Prévia do curso" style="$1"></video><span class="ea-previa-fim" role="status">Prévia · o curso completo abre com a inscrição</span>'],
+    // Cursos sem turma: paga-se e abre logo, sem escolher turma nem horário.
+    [/(<div role="group" aria-label="Turma".*?<\/dc-import><\/sc-if><\/div><span style="([^"]*)">Inscrições até \{\{ k\.ate \}\}\.<\/span>)/g,
+      '<sc-if value="{{ comTurma }}" hint-placeholder-val="{{ false }}">$1</sc-if><sc-if value="{{ semTurma }}" hint-placeholder-val="{{ false }}"><span style="$2">Sem turma nem horário: depois do pagamento tem acesso a todas as aulas, ao seu ritmo.</span></sc-if>'],
+    [/Está inscrita na Turma A\./g, '{{ msgInsc }}'],
+    [/(<dc-import name="Botao" rotulo="Abrir a turma"[^>]*><\/dc-import>)/g, '<sc-if value="{{ comTurma }}" hint-placeholder-val="{{ false }}">$1</sc-if>'],
     // «Ver grátis»: a aula grátis passa a tocar o vídeo verdadeiro, com som.
     [/<img src="\{\{ k\.gi \}\}" alt="" style="([^"]*)">/g,
       '<video ref="{{ videoG }}" src="{{ k.gvid }}" poster="{{ k.gi }}" playsinline="" preload="metadata" aria-label="Aula grátis" style="$1"></video>'],

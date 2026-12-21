@@ -136,7 +136,7 @@ test('recuperar a palavra-passe fecha as outras sessões', async () => {
     await pedir('POST', '/v1/inscricoes', { curso: 'etnografia' });
     const aula = await pedir('GET', '/v1/cursos/etnografia/aulas/3.2');
     assert.equal(aula.estado, 200);
-    assert.match(aula.dados.aula.video, /^https:\/\/commondatastorage/);
+    assert.match(aula.dados.aula.video, /^\/assets\/videos\/.+\.mp4$/);
     const antigo = jar.ethnos_acesso;
     codigo = null;
     assert.equal((await pedir('POST', '/v1/codigos', { telefone: '944000000', finalidade: 'recuperar' })).estado, 200);

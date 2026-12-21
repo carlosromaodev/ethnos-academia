@@ -1,27 +1,28 @@
-// Cursos e aulas. Os vídeos são públicos, só para ensaio, até haver serviço de vídeo próprio.
-const V = n => 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/' + n + '.mp4';
+// Cursos e aulas. Vídeos de ensaio servidos pelo próprio site (assets/videos),
+// até haver serviço de vídeo próprio. Origem e licenças: assets/videos/LEIA-ME.md.
+const V = n => '/assets/videos/' + n + '.mp4';
 
 export const CURSOS = {
-  etnografia: { titulo: 'Métodos de Investigação Etnográfica', apresentacao: V('BigBuckBunny'), aulas: [
-    { id: '3.1', titulo: 'O que observar num mercado', video: V('ElephantsDream') },
-    { id: '3.2', titulo: 'Notas de campo no mercado', video: V('BigBuckBunny') },
-    { id: '3.3', titulo: 'Entrevista e conversa', video: V('Sintel') },
+  etnografia: { titulo: 'Métodos de Investigação Etnográfica', apresentacao: V('etnografia'), aulas: [
+    { id: '3.1', titulo: 'O que observar num mercado', video: V('aula-a') },
+    { id: '3.2', titulo: 'Notas de campo no mercado', video: V('aula-b') },
+    { id: '3.3', titulo: 'Entrevista e conversa', video: V('aula-c') },
   ] },
-  escrita: { titulo: 'Escrita de Investigação', apresentacao: V('TearsOfSteel'), aulas: [
-    { id: '1.1', titulo: 'Do caderno ao texto', video: V('TearsOfSteel') },
+  escrita: { semTurma: true, titulo: 'Escrita de Investigação', apresentacao: V('escrita'), aulas: [
+    { id: '1.1', titulo: 'Do caderno ao texto', video: V('escrita') },
   ] },
-  'inteligencia-cultural': { titulo: 'Inteligência Cultural', apresentacao: V('ElephantsDream'), aulas: [
-    { id: '1.1', titulo: 'Ler o contexto', video: V('ElephantsDream') },
+  'inteligencia-cultural': { titulo: 'Inteligência Cultural', apresentacao: V('inteligencia-cultural'), aulas: [
+    { id: '1.1', titulo: 'Ler o contexto', video: V('inteligencia-cultural') },
   ] },
-  patrimonio: { titulo: 'Património, Memória e Comunidades', apresentacao: V('Sintel'), aulas: [
-    { id: '1.1', titulo: 'O que é património', video: V('Sintel') },
+  patrimonio: { titulo: 'Património, Memória e Comunidades', apresentacao: V('patrimonio'), aulas: [
+    { id: '1.1', titulo: 'O que é património', video: V('patrimonio') },
   ] },
-  documentario: { titulo: 'Introdução ao Documentário Etnográfico', apresentacao: V('ForBiggerJoyrides'), aulas: [
-    { id: '1.1', titulo: 'Filmar sem interromper', video: V('TearsOfSteel') },
+  documentario: { titulo: 'Introdução ao Documentário Etnográfico', apresentacao: V('documentario'), aulas: [
+    { id: '1.1', titulo: 'Filmar sem interromper', video: V('documentario') },
   ] },
-  consultoria: { titulo: 'Fundamentos de Consultoria Sociocultural', apresentacao: V('ForBiggerEscapes'), aulas: [
-    { id: '1.1', titulo: 'O pedido do cliente', video: V('BigBuckBunny') },
+  consultoria: { semTurma: true, titulo: 'Fundamentos de Consultoria Sociocultural', apresentacao: V('consultoria'), aulas: [
+    { id: '1.1', titulo: 'O pedido do cliente', video: V('consultoria') },
   ] },
 };
 
-export const cursoPublico = (id, c) => ({ id, titulo: c.titulo, apresentacao: c.apresentacao, aulas: c.aulas.map(a => ({ id: a.id, titulo: a.titulo })) });
+export const cursoPublico = (id, c) => ({ id, titulo: c.titulo, semTurma: !!c.semTurma, apresentacao: c.apresentacao, aulas: c.aulas.map(a => ({ id: a.id, titulo: a.titulo })) });

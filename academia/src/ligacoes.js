@@ -12,6 +12,10 @@ const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart
 const restamTexto = n => n === 1 ? 'Resta 1 tentativa.' : 'Restam ' + n + ' tentativas.';
 const SO_TELEMOVEL = 'Por agora, use o número de telemóvel. O código vai por SMS.';
 
+// Cursos sem turma: pagou, tem acesso a todas as aulas, ao seu ritmo.
+// A mesma lista está em servidor/src/catalogo.js (semTurma).
+export const SEM_TURMA = new Set(['escrita', 'consultoria']);
+
 export const ligacoes = {
   FormEntrar: B => class extends B {
     constructor(p) {
@@ -211,6 +215,8 @@ export const ligacoes = {
       return {
         ...o, videoG: this.videoG, verG: this.verG, tocarG: this.tocarG, fecharG: this.fecharG,
         k: { ...(o.k || {}), vid: v.src + '#t=' + v.inicio, vi: v.inicio, gvid: v.src },
+        comTurma: !SEM_TURMA.has(slug), semTurma: SEM_TURMA.has(slug),
+        msgInsc: SEM_TURMA.has(slug) ? 'Está inscrita. Tem acesso a todas as aulas.' : 'Está inscrita na Turma A.',
         tG: mmss(t), durG: d ? mmss(d) : '--:--', pctG: d ? Math.min(100, t / d * 100) + '%' : '0%',
       };
     }
