@@ -51,7 +51,20 @@ const camel = s => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 
 // Remendos ao desenho para ligar a peças reais. Mantêm o aspecto do ficheiro
 // original e falham na compilação se o desenho mudar, para não passarem em silêncio.
+import { VIDEOS } from '../src/videos.js';
+const cartoes = {"2519471fa2067f0b8164c8c46eb7cb2e": "etnografia", "73e65b7359a957a63cf016cfd2f906c5": "escrita", "c9b9347e7d128268a751e79bb76d7f3e": "inteligencia-cultural", "675c1e2f0684b103dadad692a9f1bb36": "patrimonio", "d29a816fa9949d2c1471852daa3c87a4": "documentario", "8f850d8964dbc654e6a6ab6e776cde11": "consultoria"};
 const remendos = {
+  // Catálogo: a fotografia de cada curso passa a prévia de 3 s em ciclo, do vídeo do curso.
+  Catalogo: [
+    [/<img src="\/_blob\/([a-f0-9]{32})" alt="" style="([^"]*)">/g, (m, b, st) => cartoes[b]
+      ? `<video data-previa="3" data-modo="ciclo" data-inicio="${VIDEOS[cartoes[b]].inicio}" src="${VIDEOS[cartoes[b]].src}" poster="/_blob/${b}" preload="none" playsinline="" aria-hidden="true" style="${st}"></video>`
+      : m],
+  ],
+  // Curso: o vídeo toca sozinho no topo durante 7 s e pára; o resto abre com a inscrição.
+  Curso: [
+    [/<img src="\{\{ k\.im \}\}" alt="" style="([^"]*)">/g,
+      '<video data-previa="7" data-modo="parar" data-inicio="{{ k.vi }}" src="{{ k.vid }}" poster="{{ k.im }}" preload="auto" playsinline="" aria-label="Prévia do curso" style="$1"></video><span class="ea-previa-fim" role="status">Prévia · o curso completo abre com a inscrição</span>'],
+  ],
   // A aula passa a ter um <video> verdadeiro no lugar da fotografia, e a barra
   // de posição segue a duração do vídeo.
   Aula: [

@@ -5,7 +5,7 @@ Backend em Node.js 22, sem dependências externas: `node:http`, `node:crypto` e 
 - **Contas e sessão.** Palavras-passe com scrypt. A sessão é um **JWT HS256 de 15 minutos** num cookie `HttpOnly; Secure; SameSite=Lax`, com um segundo cookie de renovação (rodado a cada uso e guardado só como hash). Sair, ou mudar a palavra-passe, fecha a sessão no servidor: cada pedido confirma que a sessão continua aberta.
 - **SMS.** Códigos de 6 algarismos pelo **Ombala**, com a integração do uorconnect (`POST https://api.useombala.ao/v1/messages`, `Authorization: Token …`). Remetente **CODESMS**.
 - **Acesso.** Papéis `aluno`, `educador` e `admin`. Aulas só com inscrição **confirmada**. A administração pede palavra-passe **e** código por SMS, e fecha após 30 minutos sem uso.
-- **Protecções.** 5 tentativas erradas fecham a entrada 15 minutos, com a mesma resposta exista ou não a conta; 300 pedidos por minuto por IP do aluno (lido do cabeçalho da Vercel); só JSON nos pedidos que mudam dados (contra CSRF); só as origens de `ETHNOS_ORIGENS`; registo de quem fez o quê.
+- **Protecções.** 5 tentativas erradas fecham a entrada 15 minutos, com a mesma resposta exista ou não a conta; 300 pedidos por minuto por IP do aluno (lido do cabeçalho da Vercel), e um tecto global de SMS por hora e por dia (`ETHNOS_SMS_POR_HORA`, `ETHNOS_SMS_POR_DIA`) para um abuso não gastar os créditos; só JSON nos pedidos que mudam dados (contra CSRF); só as origens de `ETHNOS_ORIGENS`; registo de quem fez o quê.
 
 ## API (`/api/v1/…`, também sem `/api`)
 

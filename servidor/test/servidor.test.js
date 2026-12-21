@@ -178,3 +178,12 @@ test('administração: palavra-passe, código por SMS e decisão da inscrição'
     assert.equal((await pedir('GET', '/v1/admin/inscricoes')).estado, 200);
   } finally { srv.close(); }
 });
+
+test('tecto global de SMS', async () => {
+  const { TECTO_HORA } = await import('../src/codigos.js');
+  let n = 0;
+  const c = new Codigos({ chave: 'k', sms: async () => { n++; return { ok: true }; } });
+  for (let i = 0; i < TECTO_HORA; i++) await c.enviar('+24492' + String(1000000 + i), '92' + String(1000000 + i));
+  const r = await c.enviar('+244939999999', '939999999');
+  assert.equal(r.estado, 503); assert.equal(n, TECTO_HORA);
+});

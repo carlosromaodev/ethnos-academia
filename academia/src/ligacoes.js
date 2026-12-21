@@ -4,6 +4,8 @@
 // O aspecto, os estados e as animações continuam os do desenho.
 
 import { entrou, pedir, sair } from './sessao.js';
+import { courses } from './routes.js';
+import { VIDEOS } from './videos.js';
 
 const fone = x => /^\s*\+?\d/.test(x) && !/[a-z@]/i.test(x);
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -171,6 +173,15 @@ export const ligacoes = {
         if (r.estado === 401 && !r.dados.restantes && /Entre/.test(r.dados.erro || '')) return this.ir({ f: 's', senha: '', av: 'sessao', er: {} });
         this.setState({ ce: 'errado' });
       };
+    }
+  },
+
+  // Curso: o vídeo de prévia no topo, em vez da fotografia.
+  Curso: B => class extends B {
+    renderVals() {
+      const o = super.renderVals();
+      const slug = (courses.find(c => c.curso === this.props.curso) || courses[0]).slug, v = VIDEOS[slug];
+      return { ...o, k: { ...(o.k || {}), vid: v.src, vi: v.inicio } };
     }
   },
 

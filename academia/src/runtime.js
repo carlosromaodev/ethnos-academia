@@ -9,6 +9,7 @@ import { hrefToRoute } from './routes.js';
 
 import { load, deps } from './generated/index.js';
 import { ligacoes } from './ligacoes.js';
+import { prepararPrevia } from './videos.js';
 
 const registry = {};
 const pending = {};
@@ -113,5 +114,6 @@ export function h(type, props, ...kids) {
     }
     clean[k] = v;
   }
+  if (type === 'video' && clean['data-previa'] && !clean.ref) clean.ref = prepararPrevia;
   return createElement(type, clean, ...kids);
 }
