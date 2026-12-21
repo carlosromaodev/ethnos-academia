@@ -12,7 +12,9 @@ export const courses = [
 ];
 const byFile = { 'Curso': 'etnografia', 'Curso-escrita': 'escrita', 'Curso-cultural': 'inteligencia-cultural', 'Curso-patrimonio': 'patrimonio', 'Curso-documentario': 'documentario', 'Curso-consultoria': 'consultoria' };
 
-// área: publico, aluno, educador, admin, sistema. O papel verifica-se no servidor.
+// área: publico (todos), aluno (com sessão), inscrito (com inscrição confirmada),
+// educador, admin (com código), equipa (educador ou admin). O servidor volta a
+// verificar tudo em cada pedido: esconder o ecrã não chega (folha H4).
 export const routes = [
   { path: '/entrar', screen: 'Acesso', props: { fluxo: 'entrar' }, title: 'Entrar', area: 'publico', files: ['Main', 'Entrar'] },
   { path: '/recuperar', screen: 'Acesso', props: { fluxo: 'recuperar' }, title: 'Recuperar o acesso', area: 'publico', files: ['Recuperar'] },
@@ -22,11 +24,11 @@ export const routes = [
   { path: '/cursos/:curso/inscrever', screen: 'Pagar', title: 'Inscrição e pagamento', area: 'aluno' },
   { path: '/pesquisa', screen: 'Pesquisa', title: 'Pesquisa', area: 'publico', files: ['Pesquisa'] },
   { path: '/painel', screen: 'Painel', title: 'Painel', area: 'aluno', files: ['Painel'] },
-  { path: '/aula', screen: 'Aula', title: 'Aula', area: 'aluno', files: ['Aula'] },
-  { path: '/aula/ao-vivo', screen: 'SalaAula', title: 'Sala ao vivo', area: 'aluno', files: ['SalaAula'] },
-  { path: '/tarefa', screen: 'Tarefa', title: 'Tarefa', area: 'aluno', files: ['Tarefa'] },
-  { path: '/questionario', screen: 'Questionario', title: 'Questionário', area: 'aluno', files: ['Questionario'] },
-  { path: '/turma', screen: 'Turma', title: 'Turma', area: 'aluno', files: ['Turma'] },
+  { path: '/aula', screen: 'Aula', title: 'Aula', area: 'inscrito', files: ['Aula'] },
+  { path: '/aula/ao-vivo', screen: 'SalaAula', title: 'Sala ao vivo', area: 'inscrito', files: ['SalaAula'] },
+  { path: '/tarefa', screen: 'Tarefa', title: 'Tarefa', area: 'inscrito', files: ['Tarefa'] },
+  { path: '/questionario', screen: 'Questionario', title: 'Questionário', area: 'inscrito', files: ['Questionario'] },
+  { path: '/turma', screen: 'Turma', title: 'Turma', area: 'inscrito', files: ['Turma'] },
   { path: '/agenda', screen: 'Agenda', title: 'Agenda', area: 'aluno', files: ['Agenda'] },
   { path: '/avisos', screen: 'Avisos', title: 'Avisos e apoio', area: 'aluno', files: ['Avisos'] },
   { path: '/meus-cursos', screen: 'OsMeusCursos', title: 'Os meus cursos', area: 'aluno', files: ['OsMeusCursos'] },
@@ -40,7 +42,7 @@ export const routes = [
   { path: '/educador/videos', screen: 'EducadorVideos', title: 'Vídeos', area: 'educador', files: ['EducadorVideos'] },
   { path: '/educador/cursos', screen: 'CriarCurso', title: 'Criar curso', area: 'educador', files: ['CriarCurso'] },
   { path: '/educador/ao-vivo', screen: 'SalaAula', props: { estado: 'educador' }, title: 'Sala ao vivo', area: 'educador', files: ['SalaEducador'] },
-  { path: '/admin/entrar', screen: 'AdminEntrar', title: 'Entrar · equipa', area: 'admin', files: ['AdminEntrar'] },
+  { path: '/admin/entrar', screen: 'AdminEntrar', title: 'Entrar · equipa', area: 'publico', files: ['AdminEntrar'] },
   { path: '/admin', screen: 'AdminInicio', title: 'Visão geral', area: 'admin', files: ['AdminInicio'] },
   { path: '/admin/pagamentos', screen: 'AdminPagamentos', title: 'Comprovativos', area: 'admin', files: ['Admin-pagamentos'] },
   { path: '/admin/reembolsos', screen: 'AdminReembolsos', title: 'Reembolsos', area: 'admin', files: ['AdminReembolsos'] },
@@ -48,12 +50,13 @@ export const routes = [
   { path: '/admin/cursos', screen: 'AdminCursos', title: 'Rever cursos', area: 'admin', files: ['AdminCursos'] },
   { path: '/admin/educadores', screen: 'AdminEducadores', title: 'Educadores', area: 'admin', files: ['AdminEducadores'] },
   { path: '/admin/cupoes', screen: 'AdminCupoes', title: 'Cupões', area: 'admin', files: ['Admin-cupoes'] },
-  { path: '/sistema', screen: 'Sistema', title: 'Design system', area: 'sistema' },
-  { path: '/sistema/:folha', screen: 'Sistema', title: 'Design system', area: 'sistema' },
+  { path: '/sistema', screen: 'Sistema', title: 'Design system', area: 'equipa' },
+  { path: '/sistema/:folha', screen: 'Sistema', title: 'Design system', area: 'equipa' },
+  { path: '/sair', screen: 'Sair', title: 'A sair', area: 'publico' },
 ];
 
 // Rotas da primeira versão da Academia, usadas pela página inicial.
-const legacy = { '': '/entrar', curso: '/cursos/etnografia', 'curso-1': '/cursos/inteligencia-cultural', 'curso-5': '/cursos/escrita', catalogo: '/cursos', entrar: '/entrar', painel: '/painel', mural: '/turma', certificados: '/certificados', inicio: '/entrar' };
+const legacy = { '': '/cursos', curso: '/cursos/etnografia', 'curso-1': '/cursos/inteligencia-cultural', 'curso-5': '/cursos/escrita', catalogo: '/cursos', entrar: '/entrar', painel: '/painel', mural: '/turma', certificados: '/certificados', inicio: '/cursos' };
 
 const fileRoute = {};
 for (const r of routes) for (const f of r.files || []) fileRoute[f] = r.path;
@@ -96,6 +99,8 @@ export function match(hash) {
       title = (r.screen === 'Pagar' ? 'Inscrição · ' : '') + c.title;
     }
     if (query.get('estado')) props.estado = query.get('estado');
+    if (query.get('curso')) props.cursoId = query.get('curso');
+    if (query.get('aula')) props.aulaId = query.get('aula');
     return { route: r, path: p, params, props, title };
   }
   return { route: null, path: p };

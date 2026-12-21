@@ -135,3 +135,11 @@ ordem de construção).
   que precisa.
 - Letras: 7 ficheiros woff2 de 15 a 25 KB (antes, 90 a 135 KB cada em ttf).
 - Fotografias: as do desenho, em JPEG de 60 a 270 KB. Ver o relatório.
+
+## Sessão, acesso e ligações ao servidor
+
+- `src/sessao.js` pergunta ao servidor quem entrou (`GET /api/v1/eu`). O token é um JWT em cookie `HttpOnly`: o navegador nunca o lê. Um 401 tenta renovar a sessão uma vez.
+- `src/app.js` decide por área (folha H4): **publico** abre sempre; **aluno** pede sessão; **inscrito** (aula, sala, tarefa, questionário, turma) pede inscrição confirmada; **educador**, **admin** (com código) e **equipa** (design system) pedem o papel. Quem não pode é levado a Entrar e volta ao ecrã pedido depois de entrar. O servidor repete todas estas verificações.
+- Início: o catálogo no modo «sem conta» (com Entrar e Criar conta no topo) para quem visita; o painel para quem entrou.
+- `src/ligacoes.js` troca as acções simuladas do desenho pelas verdadeiras, sem mudar o aspecto: entrar, criar conta (código por SMS), recuperar, entrada da equipa com código, sair, e o vídeo da aula.
+- A aula usa um `<video>` verdadeiro. A troca da fotografia pelo vídeo é um «remendo» em `tools/compile.mjs`, que falha a compilação se o desenho mudar.

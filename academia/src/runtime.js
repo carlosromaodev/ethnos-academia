@@ -8,13 +8,14 @@ import { Component, createElement, Fragment } from 'react';
 import { hrefToRoute } from './routes.js';
 
 import { load, deps } from './generated/index.js';
+import { ligacoes } from './ligacoes.js';
 
 const registry = {};
 const pending = {};
 // Carrega um componente do desenho e todas as peças que ele usa.
 export function ensure(name) {
   if (!deps[name]) return Promise.reject(new Error('Componente desconhecido: ' + name));
-  return Promise.all(deps[name].map(n => registry[n] || (pending[n] ||= load[n]().then(m => (registry[n] = m.default)))))
+  return Promise.all(deps[name].map(n => registry[n] || (pending[n] ||= load[n]().then(m => (registry[n] = ligacoes[n] ? ligacoes[n](m.default) : m.default)))))
     .then(() => registry[name]);
 }
 export const loaded = name => (deps[name] || []).every(n => registry[n]) ? registry[name] : null;

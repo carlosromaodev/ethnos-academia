@@ -36,7 +36,7 @@ export class Codigos {
     if (!FINALIDADES[finalidade]) return { ok: false, estado: 400, erro: 'Finalidade desconhecida.' };
     this.limpar();
     const t = this.agora();
-    const historico = this.envios.get(telefone) || [];
+    const historico = this.envios.get(telefone + '|' + finalidade) || [];
     const ultimo = historico[historico.length - 1];
     if (ultimo !== undefined && t - ultimo < REENVIO_MS) {
       return { ok: false, estado: 429, erro: 'Aguarde antes de pedir outro código.', esperar: Math.ceil((REENVIO_MS - (t - ultimo)) / 1000) };
@@ -47,7 +47,7 @@ export class Codigos {
     const envio = await this.sms(destino, mensagem, codigo);
     if (!envio.ok) return { ok: false, estado: 502, erro: 'Não foi possível enviar o SMS. Tente de novo.' };
     this.pendentes.set(telefone + '|' + finalidade, { hash: this.hash(telefone, finalidade, codigo), expira: t + VALIDADE_MS, tentativas: 0 });
-    this.envios.set(telefone, [...historico, t]);
+    this.envios.set(telefone + '|' + finalidade, [...historico, t]);
     return { ok: true, validade: VALIDADE_MS / 1000, reenvio: REENVIO_MS / 1000 };
   }
 

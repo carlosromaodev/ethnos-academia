@@ -23,12 +23,19 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 const base = `http://localhost:${server.address().port}/academia.html#`;
 
-const paths = routes.flatMap(r => r.path.includes(':curso') ? ['etnografia', 'escrita'].map(c => r.path.replace(':curso', c)) : r.path.includes(':') ? [] : [r.path]);
+const paths = routes.filter(r => r.screen !== 'Sair').flatMap(r => r.path.includes(':curso') ? ['etnografia', 'escrita'].map(c => r.path.replace(':curso', c)) : r.path.includes(':') ? [] : [r.path]);
 const widths = [320, 390, 768, 1024, 1440, 1920];
 const problems = [];
 const browser = await chromium.launch();
 for (const width of widths) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
+  // Sessão simulada com todos os acessos, para percorrer todos os ecrãs
+  // sem servidor. As regras de acesso têm testes próprios em servidor/test.
+  await page.route('**/api/v1/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({
+    utilizador: { id: 1, nome: 'Ana Manuel', papel: 'admin', admin: true },
+    inscricoes: [{ curso: 'etnografia', estado: 'confirmada' }],
+    aula: { id: '3.2', titulo: 'Notas de campo no mercado', video: '' }, aulas: [],
+  }) }));
   let current = '';
   page.on('pageerror', e => problems.push(`${width}px ${current}: ${e.message}`));
   page.on('console', m => { if (m.type() === 'error') problems.push(`${width}px ${current}: ${m.text()}`); });

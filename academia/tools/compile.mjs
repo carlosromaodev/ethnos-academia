@@ -48,6 +48,18 @@ const attrNames = {
   playsinline: 'playsInline', allowfullscreen: 'allowFullScreen', frameborder: 'frameBorder', accesskey: 'accessKey',
 };
 const camel = s => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+
+// Remendos ao desenho para ligar a peças reais. Mantêm o aspecto do ficheiro
+// original e falham na compilação se o desenho mudar, para não passarem em silêncio.
+const remendos = {
+  // A aula passa a ter um <video> verdadeiro no lugar da fotografia, e a barra
+  // de posição segue a duração do vídeo.
+  Aula: [
+    [/<img src="\/_blob\/f7ebd1b229b1dc74418eae5f102d648c" alt="[^"]*" style="([^"]*)">/g,
+      '<video ref="{{ videoEl }}" src="{{ videoSrc }}" poster="/_blob/f7ebd1b229b1dc74418eae5f102d648c" playsinline="" preload="metadata" aria-label="Vídeo da aula" style="$1"></video>'],
+    [/<input type="range" min="0" max="1082"/g, '<input type="range" min="0" max="{{ dur }}"'],
+  ],
+};
 const reactAttr = name => {
   if (attrNames[name]) return attrNames[name];
   if (name.startsWith('aria-') || name.startsWith('data-')) return name;
@@ -147,7 +159,13 @@ const meta = {};
 for (const file of fs.readdirSync(designDir).filter(f => f.endsWith('.dc.html')).sort()) {
   const name = file.replace(/\.dc\.html$/, '');
   const id = name.replace(/[^A-Za-z0-9_]/g, '_');
-  const html = fs.readFileSync(path.join(designDir, file), 'utf8')
+  let html = fs.readFileSync(path.join(designDir, file), 'utf8');
+  for (const [re, por] of remendos[name] || []) {
+    if (!re.test(html)) throw new Error(`Remendo de ${name} já não encaixa no desenho: ${re}`);
+    re.lastIndex = 0;
+    html = html.replace(re, por);
+  }
+  html = html
     .replace(/\/_blob\/([a-f0-9]{32})/g, (_, id) => '/assets/' + (blobs[id] || id));
   const doc = parseDocument(html, { lowerCaseAttributeNames: false, lowerCaseTags: false, recognizeSelfClosing: true, decodeEntities: true });
   const xdc = findTag(doc, 'x-dc');

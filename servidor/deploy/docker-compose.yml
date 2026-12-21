@@ -1,20 +1,40 @@
-# Backend da ETHNOS na VPS, atrás do Caddy com HTTPS automático.
+# Backend da ETHNOS na VPS. Projecto próprio («ethnos»), com contentor,
+# volume e rede só seus: não toca nos serviços que já lá estão.
+#
+#   docker compose -p ethnos up -d --build
+#
+# A API fica só em 127.0.0.1:3340. O HTTPS é dado pelo proxy que a VPS já tem
+# (bloco em deploy/Caddyfile). Numa VPS sem proxy, usar o perfil «caddy»:
+#   ETHNOS_API_DOMINIO=api.exemplo.ao docker compose -p ethnos --profile caddy up -d --build
 services:
   api:
     build: ..
     env_file: ../.env
     restart: unless-stopped
-    expose: ["3333"]
+    ports: ["127.0.0.1:3340:3333"]
+    volumes: ["dados:/dados"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256M }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
   caddy:
+    profiles: ["caddy"]
     image: caddy:2-alpine
     restart: unless-stopped
     ports: ["80:80", "443:443"]
     environment:
       ETHNOS_API_DOMINIO: ${ETHNOS_API_DOMINIO}
+      ETHNOS_API_DESTINO: api:3333
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
 volumes:
+  dados:
   caddy_data:
   caddy_config:

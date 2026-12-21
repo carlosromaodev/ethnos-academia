@@ -1,3 +1,6 @@
+# Bloco para acrescentar ao Caddy que já existe na VPS (sem mudar os outros sites).
+# ETHNOS_API_DESTINO: 127.0.0.1:3340 com Caddy no anfitrião, ou host.docker.internal:3340
+# com Caddy em Docker (o perfil «caddy» deste projecto usa api:3333).
 {$ETHNOS_API_DOMINIO} {
   encode gzip zstd
   header {
@@ -6,5 +9,5 @@
     Strict-Transport-Security "max-age=31536000"
     -Server
   }
-  reverse_proxy api:3333
+  reverse_proxy {$ETHNOS_API_DESTINO:127.0.0.1:3340}
 }

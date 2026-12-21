@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { Carregar, useDesign } from './lazy.js';
 import { match } from './routes.js';
 import Sistema from './sistema.js';
+import { carregar, guardarVolta, sair, tirarVolta, useSessao } from './sessao.js';
 
 const FRONTEIRA = 1024;
 const compactQuery = typeof matchMedia === 'function' ? matchMedia('(max-width: ' + (FRONTEIRA - 1) + 'px)') : null;
@@ -67,19 +68,83 @@ function Screen({ found, compact }) {
   return h(C, { ...C.defaults, ...props, compacto: compact });
 }
 
+// Página de recurso para quem não pode abrir um ecrã.
+function Fechado({ titulo, texto, accoes }) {
+  return h('div', { className: 'ea-falha', role: 'alert' },
+    h('h1', null, titulo), h('p', null, texto),
+    h('div', { className: 'ea-falha-accoes' }, ...accoes.map(([rot, href]) => h('a', { href, key: href }, rot))));
+}
+
+// Quem pode abrir cada área (folha H4). Devolve null quando pode,
+// { ir } para mandar para outro ecrã, ou { fechado } para mostrar porquê.
+function decidir(found, s) {
+  const area = found.route?.area || 'publico';
+  const u = s.utilizador;
+  if (found.route?.screen === 'Sair') return null;
+  if (area === 'publico') {
+    if (u && found.path === '/entrar') return { ir: '#/painel' };
+    if (u?.admin && found.path === '/admin/entrar') return { ir: '#/admin' };
+    return null;
+  }
+  if (!s.pronto) return { esperar: true };
+  if (!u) {
+    if (s.falha) return { fechado: { titulo: 'Não conseguimos confirmar a sua sessão.', texto: 'Verifique a ligação e tente de novo. O que escreveu continua guardado.', accoes: [['Tentar de novo', location.hash || '#/painel'], ['Ver cursos', '#/cursos']] } };
+    return { ir: area === 'admin' ? '#/admin/entrar' : '#/entrar', volta: true };
+  }
+  if (area === 'admin' && !(u.papel === 'admin' && u.admin)) return u.papel === 'admin' ? { ir: '#/admin/entrar', volta: true } : { fechado: SEM_ACESSO };
+  if (area === 'educador' && !['educador', 'admin'].includes(u.papel)) return { fechado: { titulo: 'Esta área é para educadores.', texto: 'Se quer ensinar na ETHNOS, faça o pedido de conta de educador.', accoes: [['Pedir conta de educador', '#/ensinar'], ['Voltar ao painel', '#/painel']] } };
+  if (area === 'equipa' && !['educador', 'admin'].includes(u.papel)) return { fechado: SEM_ACESSO };
+  if (area === 'inscrito' && u.papel === 'aluno') {
+    const curso = found.props?.cursoId;
+    const ok = (s.inscricoes || []).some(i => i.estado === 'confirmada' && (!curso || i.curso === curso));
+    if (!ok) {
+      const pend = (s.inscricoes || []).some(i => i.estado === 'pendente');
+      return { fechado: { titulo: pend ? 'A sua inscrição está a ser confirmada.' : 'Esta parte abre com a inscrição.', texto: pend ? 'Assim que a equipa confirmar o pagamento, as aulas, a turma e as tarefas abrem aqui.' : 'Escolha um curso e inscreva-se. Depois da confirmação, abre as aulas, a turma e as tarefas.', accoes: [['Ver cursos', '#/cursos'], ['Os meus cursos', '#/meus-cursos']] } };
+    }
+  }
+  return null;
+}
+const SEM_ACESSO = { titulo: 'Esta área não está disponível para a sua conta.', texto: 'Se precisa de acesso, fale com quem gere a equipa ETHNOS.', accoes: [['Voltar ao painel', '#/painel'], ['Ver cursos', '#/cursos']] };
+
+function Sair() {
+  useEffect(() => { sair().then(() => location.replace('#/cursos')); }, []);
+  return h(Carregar);
+}
+
 function App() {
   const hash = useHash();
   const compact = useCompact();
+  const s = useSessao();
   const lastGood = useRef(null);
-  let found = match(hash);
+  useEffect(() => { carregar(); }, []);
+
+  // Início da Academia: o catálogo para quem visita, o painel para quem entrou.
+  const inicio = !hash || hash === '#' || hash === '#/' || hash === '#inicio';
+  let found = match(inicio ? (s.utilizador ? '#/painel' : '#/cursos') : hash);
   if (found === null) found = lastGood.current || match('#/cursos'); // #termos, #reembolso: âncoras dentro do ecrã
   else lastGood.current = found;
+  // Quem visita vê o catálogo no modo «sem conta», com Entrar e Criar conta no topo.
+  if (found.route?.screen === 'Catalogo' && !s.utilizador && !found.props.estado) found = { ...found, props: { ...found.props, estado: 'sem-conta' } };
+  const decisao = found.route ? decidir(found, s) : null;
   const main = useRef(null);
   const key = found.route ? found.path + '?' + (found.props?.estado || '') : 'nada';
 
   useEffect(() => {
-    if (!location.hash) history.replaceState(null, '', '#/entrar');
-  }, []);
+    if (inicio && s.pronto) history.replaceState(null, '', s.utilizador ? '#/painel' : '#/cursos');
+  }, [inicio, s.pronto, s.utilizador]);
+
+  useEffect(() => {
+    if (!decisao?.ir) return;
+    if (decisao.volta) guardarVolta(location.hash);
+    location.replace(decisao.ir);
+  }, [decisao?.ir]);
+
+  // Depois de entrar, volta ao ecrã que pediu a entrada.
+  useEffect(() => {
+    if (!s.utilizador) return;
+    const volta = tirarVolta();
+    if (volta && volta !== location.hash && !/#\/(entrar|criar-conta|admin\/entrar)/.test(volta)) location.replace(volta);
+  }, [s.utilizador?.id, s.utilizador?.admin]);
 
   useLayoutEffect(() => {
     document.title = (found.route ? found.title : 'Página não encontrada') + ' · ETHNOS Academia';
@@ -94,9 +159,17 @@ function App() {
     }
   }, [key]);
 
+  let corpo;
+  if (!found.route) corpo = h(NotFound);
+  else if (found.route.screen === 'Sair') corpo = h(Sair);
+  else if (decisao?.fechado) corpo = h(Fechado, decisao.fechado);
+  else if (decisao) corpo = h(Carregar);
+  else {
+    corpo = h(Screen, { key: key + (compact ? ':m' : ':d'), found, compact });
+  }
+
   return h('main', { id: 'academia', ref: main, tabIndex: -1, className: compact ? 'ea-compacto' : 'ea-largo' },
-    h(Guard, { k: key + compact },
-      found.route ? h(Screen, { key: key + (compact ? ':m' : ':d'), found, compact }) : h(NotFound)));
+    h(Guard, { k: key + compact }, corpo));
 }
 
 createRoot(document.getElementById('raiz')).render(h(App));

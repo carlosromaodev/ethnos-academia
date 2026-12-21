@@ -7,14 +7,16 @@ export function lerConfig(env = process.env) {
   return {
     porta: Number(env.PORT || 3333),
     origens,
+    base: env.ETHNOS_BASE || './dados/ethnos.db',
     ombala: {
       baseUrl: (env.OMBALA_API_BASE_URL || 'https://api.useombala.ao').replace(/\/$/, ''),
       token: env.OMBALA_API_TOKEN?.trim() || '',
       remetente,
     },
-    // Chave para guardar os códigos só como HMAC. Obrigatória em produção.
     chaveCodigos: env.ETHNOS_CHAVE_CODIGOS || '',
+    chaveJWT: env.ETHNOS_CHAVE_JWT || '',
     simularSms: env.ETHNOS_SMS_SIMULAR === '1',
+    inscricaoAutomatica: env.ETHNOS_INSCRICAO_AUTOMATICA === '1',
     confiarProxy: env.ETHNOS_CONFIAR_PROXY !== '0',
   };
 }
