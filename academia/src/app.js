@@ -2,7 +2,7 @@
 // Abaixo de 1024 px usa-se o desenho de telemóvel; daí para cima, o de desktop
 // (folha «H3 · Medidas»).
 
-import { createElement as h, useEffect, useLayoutEffect, useRef, useState, Component } from 'react';
+import { createElement as h, useEffect, useLayoutEffect, useRef, useState, Component, Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Carregar, useDesign } from './lazy.js';
 import { match } from './routes.js';
@@ -64,7 +64,9 @@ function Screen({ found, compact }) {
   const C = useDesign(name);
   if (route.screen === 'Sistema') return h(Sistema, { folha: found.params.folha, compact });
   if (!C) return h(Carregar);
-  if (route.screen === 'Acesso') return h(C, { ...C.defaults, ...props });
+  // Entrada da equipa: discreta, no canto do ecrã de entrar.
+  if (route.screen === 'Acesso') return h(Fragment, null, h(C, { ...C.defaults, ...props }),
+    props.fluxo === 'entrar' ? h('a', { className: 'ea-equipa', href: '#/admin/entrar' }, 'Equipa') : null);
   return h(C, { ...C.defaults, ...props, compacto: compact });
 }
 
@@ -168,7 +170,7 @@ function App() {
     corpo = h(Screen, { key: key + (compact ? ':m' : ':d'), found, compact });
   }
 
-  return h('main', { id: 'academia', ref: main, tabIndex: -1, className: compact ? 'ea-compacto' : 'ea-largo' },
+  return h('main', { id: 'academia', ref: main, tabIndex: -1, className: compact ? 'ea-compacto' : 'ea-largo', 'data-ecra': found.route?.screen || '' },
     h(Guard, { k: key + compact }, corpo));
 }
 

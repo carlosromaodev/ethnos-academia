@@ -73,3 +73,62 @@ button:not(:disabled):active, a[role="button"]:active { transform: scale(.97); t
 }
 [data-previa-fim] > .ea-previa-fim { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .ea-previa-fim { transition: none; } }
+
+/* Entrar (aluno e equipa): o símbolo monta-se peça a peça, o núcleo respira,
+   e o formulário entra em cascata (F4: 120 ms entre peças). */
+[data-ecra="Acesso"] svg[viewBox="0 0 22 22"] rect,
+[data-ecra="AdminEntrar"] svg[viewBox="0 0 22 22"] rect {
+  transform-box: fill-box; transform-origin: center;
+  animation: ea-peca .7s cubic-bezier(.2,.8,.2,1) both;
+}
+[data-ecra] svg[viewBox="0 0 22 22"] rect:nth-child(2) { animation-delay: 120ms; }
+[data-ecra] svg[viewBox="0 0 22 22"] rect:nth-child(3) { animation-delay: 240ms; }
+[data-ecra] svg[viewBox="0 0 22 22"] rect:nth-child(4) { animation-delay: 360ms; }
+[data-ecra] svg[viewBox="0 0 22 22"] rect:nth-child(5) { animation-delay: 480ms; }
+[data-ecra="Acesso"] svg[viewBox="0 0 22 22"] rect:nth-child(6),
+[data-ecra="AdminEntrar"] svg[viewBox="0 0 22 22"] rect:nth-child(6) {
+  animation: ea-peca .7s 600ms cubic-bezier(.2,.8,.2,1) both, ea-respira 2.6s 1.4s ease-in-out infinite;
+}
+[data-ecra="Acesso"] svg[viewBox="0 0 22 22"] + div,
+[data-ecra="AdminEntrar"] svg[viewBox="0 0 22 22"] + div { animation: ea-palavra .7s 300ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ea-peca { from { opacity: 0; transform: scale(.2) rotate(-12deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes ea-respira { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .45; transform: scale(.7); } }
+@keyframes ea-palavra { from { opacity: 0; transform: translateX(-10px); clip-path: inset(0 100% 0 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+
+[data-ecra="Acesso"] form > *,
+[data-ecra="AdminEntrar"] h1, [data-ecra="AdminEntrar"] h1 ~ * { animation: ea-sobe .55s cubic-bezier(.2,.8,.2,1) both; }
+[data-ecra="Acesso"] form > :nth-child(2), [data-ecra="AdminEntrar"] h1 ~ :nth-child(3) { animation-delay: 80ms; }
+[data-ecra="Acesso"] form > :nth-child(3), [data-ecra="AdminEntrar"] h1 ~ :nth-child(4) { animation-delay: 160ms; }
+[data-ecra="Acesso"] form > :nth-child(4), [data-ecra="AdminEntrar"] h1 ~ :nth-child(5) { animation-delay: 240ms; }
+[data-ecra="Acesso"] form > :nth-child(5), [data-ecra="AdminEntrar"] h1 ~ :nth-child(6) { animation-delay: 320ms; }
+[data-ecra="Acesso"] form > :nth-child(n+6) { animation-delay: 400ms; }
+@keyframes ea-sobe { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Telemóvel: o login cabe todo no ecrã visível do Safari (≈ 660 px). */
+@media (max-height: 760px) {
+  .ea-compacto[data-ecra="Acesso"] form { gap: 8px !important; }
+  .ea-compacto[data-ecra="Acesso"] div:has(> form) { padding-top: 12px !important; padding-bottom: 16px !important; }
+  .ea-compacto[data-ecra="Acesso"] form h1 { font-size: 30px !important; }
+}
+
+/* Ligação discreta para a entrada da equipa (administração). */
+.ea-equipa {
+  position: absolute; z-index: 2; top: 52px; right: 20px;
+  min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px;
+  font: 500 12px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--cor-texto-2); text-decoration: none;
+  animation: ea-sobe .55s 500ms cubic-bezier(.2,.8,.2,1) both;
+}
+.ea-equipa:hover { color: var(--cor-terracota); }
+.ea-largo .ea-equipa { top: auto; bottom: 16px; right: 32px; }
+#academia[data-ecra="Acesso"] { position: relative; }
+
+/* Computador: a entrada cabe numa janela baixa (portátil 1366×768 ≈ 650 px úteis). */
+@media (max-height: 820px) {
+  .ea-largo[data-ecra="Acesso"] div[style*="padding: 48px 96px"] { padding-top: 24px !important; padding-bottom: 24px !important; }
+  .ea-largo[data-ecra="Acesso"] form { gap: 10px !important; }
+}
+@media (max-height: 700px) {
+  .ea-largo[data-ecra="Acesso"] form { gap: 6px !important; }
+  .ea-largo[data-ecra="Acesso"] form h1 { font-size: 44px !important; }
+}

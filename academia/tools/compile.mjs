@@ -54,8 +54,15 @@ const camel = s => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 import { VIDEOS } from '../src/videos.js';
 const cartoes = {"2519471fa2067f0b8164c8c46eb7cb2e": "etnografia", "73e65b7359a957a63cf016cfd2f906c5": "escrita", "c9b9347e7d128268a751e79bb76d7f3e": "inteligencia-cultural", "675c1e2f0684b103dadad692a9f1bb36": "patrimonio", "d29a816fa9949d2c1471852daa3c87a4": "documentario", "8f850d8964dbc654e6a6ab6e776cde11": "consultoria"};
 const remendos = {
+  // Login no telemóvel: ocupa o ecrã visível (dvh), não 844 px fixos.
+  AcessoTelemovel: [[/(<div ref="\{\{ raiz \}\}" style="position:relative;)min-height:844px;/, '$1min-height:100vh;min-height:100dvh;']],
+  // Entrar no computador: cabe na janela (dvh) em vez de 940 px fixos.
+  AdminEntrar: [[/min-height:\{\{ altura \}\}px/g, 'min-height:100vh;min-height:100dvh']],
   // Texto pedido: «Cursos e turma» em vez de «Cursos em turma».
-  AcessoDesktop: [[/Cursos em turma,/g, 'Cursos e turma,']],
+  AcessoDesktop: [
+    [/Cursos em turma,/g, 'Cursos e turma,'],
+    [/min-height:940px/g, 'min-height:100vh;min-height:100dvh'],
+  ],
   'M10-Boas-vindas': [[/Cursos em turma,/g, 'Cursos e turma,']],
   // Catálogo: a fotografia de cada curso é a capa; quando se pára de deslizar, o
   // cartão mais à vista toca 3 s do vídeo do curso e volta à capa.
