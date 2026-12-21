@@ -2,3 +2,5 @@ dist/
 .vercel/
 .env*
 node_modules/
+academia/src/generated/
+.expo/

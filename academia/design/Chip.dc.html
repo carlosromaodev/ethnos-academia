@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chip de escolha</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<button type="button" aria-pressed="{{ ligado }}" disabled="{{ parado }}" onClick="{{ mudar }}" onFocus="{{ focou }}" onBlur="{{ desfocou }}" style="height:44px;padding:0 14px;border:0;margin:0;display:inline-flex;align-items:center;gap:8px;font-family:'Geist',sans-serif;font-size:14px;font-weight:500;background:{{ fundo }};color:{{ texto }};box-shadow:{{ aro }};opacity:{{ opac }};outline:{{ foco }};outline-offset:2px;cursor:pointer;white-space:nowrap">{{ rotulo }}<sc-if value="{{ conta }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px">{{ conta }}</span></sc-if></button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rotulo": {"editor": "text", "default": "Investigação"}, "conta": {"editor": "text", "default": "3"}, "ligado": {"editor": "boolean", "default": true}, "estado": {"editor": "enum", "options": ["", "foco", "indisponivel"], "default": ""}, "onMudar": {"editor": null, "default": null}, "$preview": {"width": 160, "height": 44}}'>
+class Component extends DCLogic {
+  state = { v: null, foco: false };
+  mudar = () => { const v = !(this.props.onMudar ? !!this.props.ligado : this.state.v ?? !!this.props.ligado); this.setState({ v }); if (this.props.onMudar) this.props.onMudar(v); };
+  focou = e => { if (e.currentTarget.matches(':focus-visible')) this.setState({ foco: true }); };
+  desfocou = () => this.setState({ foco: false });
+  renderVals() {
+    const p = this.props, v = p.onMudar ? !!p.ligado : this.state.v ?? !!p.ligado, parado = p.estado === 'indisponivel';
+    return { rotulo: p.rotulo ?? 'Investigação', conta: p.conta ?? '', ligado: v, parado, opac: parado ? .45 : 1, fundo: v ? '#1A1611' : '#FFFFFF', texto: v ? '#FBFAF7' : '#1A1611', aro: v ? 'none' : 'inset 0 0 0 1px #B5AB9C', foco: this.state.foco || p.estado === 'foco' ? '2px solid #1A1611' : 'none', mudar: this.mudar, focou: this.focou, desfocou: this.desfocou };
+  }
+}
+</script>
+</body>
+</html>

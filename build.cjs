@@ -1,9 +1,10 @@
 const fs = require('node:fs');
 
-for (const name of ['assets', 'legacy', 'interface.js', 'community.js', 'programmes.js', 'access.js', 'interface.css', 'tipografia.css']) {
+for (const name of ['assets', 'legacy']) {
   fs.cpSync(name, 'dist/' + name, { recursive: true, filter: (source) => source !== require('node:path').join('assets', 'home') });
 }
-fs.copyFileSync('index.html', 'dist/academia.html');
+// Academia: compilada a partir do Design system (academia/design).
+require('node:child_process').execFileSync(process.execPath, ['academia/tools/build.mjs', 'dist'], { stdio: 'inherit' });
 
 const home = 'dist/index.html';
 const description = 'Formação, investigação e cultura, a partir de Angola. Conheça as cinco unidades da ETHNOS.';

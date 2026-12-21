@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulário · entrar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<form noValidate onSubmit="{{ entrar }}" style="margin:0;display:flex;flex-direction:column;gap:14px;width:100%;font-family:'Geist',sans-serif;color:#1A1611">
+<div style="display:flex;flex-direction:column;gap:12px;padding-bottom:6px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8E2D1E">ENTRAR</span><h1 style="margin:0;font-size:{{ tit }}px;font-weight:500;letter-spacing:-.05em;line-height:1">Bem-vinda <span style="font-family:'Newsreader',serif;font-style:italic;font-weight:400;color:#8E2D1E;white-space:nowrap">de volta.</span></h1></div>
+<sc-if value="{{ temAviso }}" hint-placeholder-val="{{ false }}"><dc-import name="Aviso" tom="{{ av.tom }}" titulo="{{ av.titulo }}" texto="{{ av.texto }}" acao="{{ av.acao }}" href-acao="{{ av.href }}" quieto="{{ quieto }}" hint-size="100%,80px"></dc-import></sc-if>
+<dc-import name="Campo" rotulo="E-mail ou telemóvel" nome="contacto" preencher="username" icone="{{ iconeC }}" exemplo="ana@gmail.com ou 923 456 789" valor="{{ contacto }}" estado="{{ estC }}" mensagem="{{ erroC }}" focar="{{ focoC }}" on-mudar="{{ mudarC }}" hint-size="100%,98px"></dc-import>
+<dc-import name="Campo" rotulo="Palavra-passe" nome="senha" tipo="password" preencher="current-password" icone="cadeado" valor="{{ senha }}" visivel="{{ aberta }}" estado="{{ estS }}" mensagem="{{ erroS }}" focar="{{ focoS }}" on-mudar="{{ mudarS }}" hint-size="100%,98px"></dc-import>
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-top:-10px"><dc-import name="Caixa" rotulo="{{ rotManter }}" ligado="{{ sim }}" hint-size="150px,44px"></dc-import><a href="{{ hrefRecuperar }}" style="min-height:44px;display:inline-flex;align-items:center;font-weight:600;color:#8E2D1E;text-decoration:none;font-size:14px">Esqueci a palavra-passe</a></div>
+<dc-import name="Botao" rotulo="{{ rotEntrar }}" tipo="submit" seta="{{ sim }}" estado="{{ estB }}" hint-size="100%,52px"></dc-import>
+<span style="display:flex;align-items:center;gap:12px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6B6255"><span style="flex:1;height:1px;background:#CDBFAA"></span>OU<span style="flex:1;height:1px;background:#CDBFAA"></span></span>
+<dc-import name="Botao" rotulo="{{ rotGoogle }}" variante="google" estado="{{ estG }}" on-clicar="{{ google }}" hint-size="100%,52px"></dc-import>
+<span style="font-size:15px;color:#5A5145;display:flex;justify-content:center;align-items:center;gap:6px">Ainda não tem conta?<a href="{{ hrefCriar }}" style="min-height:44px;display:inline-flex;align-items:center;font-weight:600;color:#8E2D1E;text-decoration:none">Criar conta</a></span>
+</form>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado": {"editor": "enum", "options": ["", "repouso", "foco", "preenchido", "campos", "processar", "credenciais", "bloqueio", "google-abrir", "google-falha", "rede", "servidor", "sessao"], "default": ""}, "compacto": {"editor": "boolean", "default": false}, "quieto": {"editor": "boolean", "default": false}, "onSucesso": {"editor": null, "default": null}, "hrefRecuperar": {"editor": null, "default": null}, "hrefCriar": {"editor": null, "default": null}, "$preview": {"width": 500, "height": 640}}'>
+class Component extends DCLogic {
+  state = {};
+  base = { contacto: '', senha: '', erroC: '', erroS: '', aviso: '', fase: '', restam: 5, seg: 42, focoC: 0, focoS: 0 };
+  predefinidos = {
+    preenchido: { contacto: 'ana.manuel@gmail.com', senha: 'mercado-kinaxixi', aberta: true },
+    foco: { contacto: 'ana.man', estC: 'foco' },
+    campos: { contacto: 'ana.manuel@', erroC: 'E-mail incompleto. Ex.: ana@gmail.com', erroS: 'Escreva a palavra-passe.' },
+    processar: { contacto: 'ana.manuel@gmail.com', senha: 'mercado-kinaxixi', fase: 'entrar' },
+    credenciais: { contacto: 'ana.manuel@gmail.com', senha: 'mercado', aviso: 'credenciais', restam: 2 },
+    bloqueio: { contacto: 'ana.manuel@gmail.com', aviso: 'bloqueio' },
+    'google-abrir': { fase: 'google' }, 'google-falha': { aviso: 'google' },
+    rede: { contacto: 'ana.manuel@gmail.com', senha: 'mercado-kinaxixi', aviso: 'rede' },
+    servidor: { contacto: 'ana.manuel@gmail.com', senha: 'mercado-kinaxixi', aviso: 'servidor' },
+    sessao: { contacto: 'ana.manuel@gmail.com', aviso: 'sessao' }
+  };
+  v() { return { ...this.base, ...(this.predefinidos[this.props.estado] || {}), ...this.state }; }
+  componentWillUnmount() { clearTimeout(this.t); clearInterval(this.r); }
+  numero(x) { return /^\s*\+?\d/.test(x) && !/[a-z@]/i.test(x); }
+  formatar(x) {
+    if (!this.numero(x)) return x;
+    let d = x.replace(/\D/g, '');
+    if (d.startsWith('244')) d = d.slice(3);
+    if (!d) return '';
+    d = d.slice(0, 9);
+    return '+244 ' + d.replace(/(\d{3})(?=\d)/g, '$1 ');
+  }
+  mudarC = x => this.setState({ contacto: this.formatar(x), erroC: '', estC: '' });
+  mudarS = x => this.setState({ senha: x, erroS: '' });
+  erroContacto(x) {
+    const t = x.trim(); if (!t) return 'Escreva o e-mail ou o telemóvel.';
+    if (/[a-z@]/i.test(t)) return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) ? '' : 'E-mail incompleto. Ex.: ana@gmail.com';
+    const d = t.replace(/\D/g, '').replace(/^244/, ''), f = 9 - d.length;
+    return f > 0 ? (f === 1 ? 'Falta 1 dígito' : 'Faltam ' + f + ' dígitos') + '. Ex.: 923 456 789' : f < 0 ? 'O número tem dígitos a mais. Ex.: 923 456 789' : '';
+  }
+  entrar = e => {
+    e.preventDefault(); const v = this.v(); if (v.fase || v.aviso === 'bloqueio') return;
+    const erroC = this.erroContacto(v.contacto), erroS = v.senha ? '' : 'Escreva a palavra-passe.';
+    if (erroC || erroS) { this.setState({ erroC, erroS, aviso: '', focoC: v.focoC + (erroC ? 1 : 0), focoS: v.focoS + (erroC ? 0 : 1) }); return; }
+    if (!navigator.onLine) { this.setState({ aviso: 'rede' }); return; }
+    this.setState({ fase: 'entrar', aviso: '', erroC: '', erroS: '' });
+    this.t = setTimeout(() => {
+      if (v.senha !== 'errada') { this.setState({ fase: '' }); if (this.props.onSucesso) this.props.onSucesso(); return; }
+      const restam = v.restam - 1; this.setState({ fase: '', restam, senha: '', aviso: restam > 0 ? 'credenciais' : 'bloqueio', seg: 42, focoS: v.focoS + 1 });
+      if (restam <= 0) this.r = setInterval(() => { const g = this.v().seg - 1; if (g <= 0) { clearInterval(this.r); this.setState({ aviso: '', restam: 5 }); } else this.setState({ seg: g }); }, 1000);
+    }, 1500);
+  };
+  google = () => { if (this.v().fase) return; this.setState({ fase: 'google', aviso: '' }); this.t = setTimeout(() => this.setState({ fase: '', aviso: 'google' }), 1800); };
+  renderVals() {
+    const p = this.props, v = this.v(), rec = p.hrefRecuperar ?? 'Recuperar-desktop.dc.html';
+    const relogio = '0:' + String(v.seg).padStart(2, '0');
+    const av = {
+      credenciais: { tom: 'erro', titulo: 'Os dados não coincidem', texto: 'Confirme o e-mail ou telemóvel e a palavra-passe. ' + (v.restam === 1 ? 'Resta 1 tentativa.' : 'Restam ' + v.restam + ' tentativas.') },
+      bloqueio: { tom: 'aviso', titulo: 'Demasiadas tentativas', texto: 'Por segurança, pode tentar de novo em ' + relogio + '. Se não se lembra da palavra-passe, crie outra.', acao: 'Recuperar acesso', href: rec },
+      google: { tom: 'aviso', titulo: 'A entrada com o Google não terminou', texto: 'A janela foi fechada antes do fim. Tente de novo ou use a palavra-passe.' },
+      rede: { tom: 'aviso', titulo: 'Sem ligação à internet', texto: 'O que escreveu continua aqui. Tente de novo quando a rede voltar.' },
+      servidor: { tom: 'erro', titulo: 'Não conseguimos entrar agora', texto: 'O problema é nosso, não da sua conta. Tente de novo dentro de instantes.' },
+      sessao: { tom: 'info', titulo: 'A sua sessão terminou', texto: 'Entre outra vez para continuar na aula 3.2, onde ficou.' }
+    }[v.aviso];
+    const nova = v.aviso === 'rede' || v.aviso === 'servidor';
+    return {
+      iconeC: this.numero(v.contacto) ? 'telefone' : 'mail',
+      contacto: v.contacto, senha: v.senha, aberta: !!v.aberta, erroC: v.erroC, erroS: v.erroS, estC: v.erroC ? 'invalido' : v.estC || '', estS: v.erroS ? 'invalido' : '', focoC: v.focoC, focoS: v.focoS,
+      temAviso: !!av, av: { acao: '', href: '', ...(av || {}) }, quieto: !!p.quieto, sim: true, tit: p.compacto ? 34 : 48, rotManter: p.compacto ? 'Manter sessão' : 'Manter sessão iniciada',
+      rotEntrar: v.fase === 'entrar' ? 'A entrar' : nova ? 'Tentar de novo' : 'Entrar', estB: v.fase === 'entrar' ? 'processar' : v.aviso === 'bloqueio' || v.fase === 'google' ? 'indisponivel' : '',
+      rotGoogle: v.fase === 'google' ? 'A abrir o Google' : 'Continuar com Google', estG: v.fase === 'google' ? 'processar' : v.fase === 'entrar' ? 'indisponivel' : '',
+      hrefRecuperar: rec, hrefCriar: p.hrefCriar ?? 'Criar-conta-desktop.dc.html', entrar: this.entrar, google: this.google, mudarC: this.mudarC, mudarS: this.mudarS
+    };
+  }
+}
+</script>
+</body>
+</html>

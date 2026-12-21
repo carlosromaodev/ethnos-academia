@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulário · recuperar acesso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<form noValidate onSubmit="{{ avancar }}" style="margin:0;display:flex;flex-direction:column;gap:16px;width:100%;font-family:'Geist',sans-serif;color:#1A1611">
+<ol aria-label="Passos" style="margin:0 0 6px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"><li style="display:flex;flex-direction:column;gap:7px"><span style="height:4px;background:{{ p0.cor }}"></span><span aria-current="{{ p0.aqui }}" style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.3;color:{{ p0.texto }}">Contacto</span></li><li style="display:flex;flex-direction:column;gap:7px"><span style="height:4px;background:{{ p1.cor }}"></span><span aria-current="{{ p1.aqui }}" style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.3;color:{{ p1.texto }}">Código</span></li><li style="display:flex;flex-direction:column;gap:7px"><span style="height:4px;background:{{ p2.cor }}"></span><span aria-current="{{ p2.aqui }}" style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.3;color:{{ p2.texto }}">Palavra-passe</span></li><li style="display:flex;flex-direction:column;gap:7px"><span style="height:4px;background:{{ p3.cor }}"></span><span aria-current="{{ p3.aqui }}" style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.3;color:{{ p3.texto }}">Pronto</span></li></ol>
+<div ref="{{ painel }}" style="display:flex;flex-direction:column;gap:16px">
+<sc-if value="{{ eContacto }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:12px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8E2D1E">RECUPERAR ACESSO</span><h1 style="margin:0;font-size:{{ tit }}px;font-weight:500;letter-spacing:-.05em;line-height:1">Vamos repor <span style="font-family:'Newsreader',serif;font-style:italic;font-weight:400;color:#8E2D1E;white-space:nowrap">o acesso.</span></h1><span style="font-size:15px;line-height:1.5;color:#5A5145">Escreva o e-mail ou o telemóvel da conta. Enviamos um código para esse contacto.</span></div>
+<dc-import name="Campo" rotulo="E-mail ou telemóvel" nome="contacto" preencher="username" icone="{{ iconeC }}" exemplo="ana@gmail.com ou 923 456 789" valor="{{ contacto }}" estado="{{ estC }}" mensagem="{{ erro }}" focar="{{ foco }}" on-mudar="{{ mudarC }}" hint-size="100%,98px"></dc-import></sc-if>
+<sc-if value="{{ eCodigo }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:12px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8E2D1E">RECUPERAR ACESSO</span><h1 style="margin:0;font-size:{{ tit }}px;font-weight:500;letter-spacing:-.05em;line-height:1">Escreva <span style="font-family:'Newsreader',serif;font-style:italic;font-weight:400;color:#8E2D1E;white-space:nowrap">o código.</span></h1><span style="font-size:15px;line-height:1.5;color:#5A5145">Se o contacto {{ mascara }} tiver conta, o código já vai a caminho {{ via }}. Por segurança, não dizemos se a conta existe.</span></div>
+<sc-if value="{{ reenviado }}" hint-placeholder-val="{{ false }}"><dc-import name="Aviso" tom="sucesso" titulo="Enviámos um código novo" texto="O anterior deixou de funcionar." quieto="{{ quieto }}" hint-size="100%,68px"></dc-import></sc-if>
+<dc-import name="Codigo" valor="{{ codigo }}" estado="{{ estCod }}" mensagem="{{ erro }}" focar="{{ foco }}" on-mudar="{{ mudarCod }}" hint-size="100%,118px"></dc-import>
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;font-size:14px;color:#5A5145;margin-top:-6px"><sc-if value="{{ aEsperar }}" hint-placeholder-val="{{ false }}"><span style="min-height:44px;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Novo código em {{ relogio }}</span></sc-if><sc-if value="{{ podeReenviar }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ reenviar }}" style="border:0;background:transparent;padding:0;font-family:'Geist',sans-serif;font-size:14px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;color:#8E2D1E;text-decoration:none;cursor:pointer">Enviar novo código</button></sc-if><button type="button" onClick="{{ corrigir }}" style="border:0;background:transparent;padding:0;font-family:'Geist',sans-serif;font-size:14px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;color:#8E2D1E;text-decoration:none;cursor:pointer">Corrigir contacto</button></div></sc-if>
+<sc-if value="{{ eNova }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:12px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8E2D1E">RECUPERAR ACESSO</span><h1 style="margin:0;font-size:{{ tit }}px;font-weight:500;letter-spacing:-.05em;line-height:1">Crie uma nova <span style="font-family:'Newsreader',serif;font-style:italic;font-weight:400;color:#8E2D1E;white-space:nowrap">palavra-passe.</span></h1></div>
+<div style="display:flex;flex-direction:column;gap:8px"><dc-import name="Campo" rotulo="Nova palavra-passe" nome="nova" tipo="password" preencher="new-password" icone="cadeado" valor="{{ nova }}" estado="{{ estN }}" mensagem="{{ erro }}" focar="{{ foco }}" on-mudar="{{ mudarN }}" hint-size="100%,98px"></dc-import>
+<dc-import name="Campo" rotulo="Repetir palavra-passe" nome="repetir" tipo="password" preencher="new-password" icone="cadeado" valor="{{ repetir }}" estado="{{ estRep }}" mensagem="{{ erroRep }}" on-mudar="{{ mudarRep }}" hint-size="100%,98px"></dc-import>
+<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px"><li style="display:flex;align-items:center;gap:8px;color:{{ r1.cor }}"><sc-if value="{{ r1.sim }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{ r1.nao }}" hint-placeholder-val="{{ false }}"><span style="width:15px;height:15px;flex:none;box-shadow:inset 0 0 0 1.5px currentColor"></span></sc-if>Pelo menos 10 caracteres</li><li style="display:flex;align-items:center;gap:8px;color:{{ r2.cor }}"><sc-if value="{{ r2.sim }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{ r2.nao }}" hint-placeholder-val="{{ false }}"><span style="width:15px;height:15px;flex:none;box-shadow:inset 0 0 0 1.5px currentColor"></span></sc-if>As duas palavras-passe são iguais</li></ul></div>
+<dc-import name="Caixa" rotulo="Terminar sessão nos outros dispositivos" ligado="{{ sim }}" hint-size="100%,44px"></dc-import></sc-if>
+<sc-if value="{{ ePronto }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:18px;align-items:flex-start"><div style="width:72px;height:72px"><dc-import name="Mosaico" tamanho="72" modo="{{ modoPronto }}" tom="unidades" hint-size="72px,72px"></dc-import></div><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8E2D1E">RECUPERAR ACESSO</span><h1 style="margin:0;font-size:{{ tit }}px;font-weight:500;letter-spacing:-.05em;line-height:1">Já pode <span style="font-family:'Newsreader',serif;font-style:italic;font-weight:400;color:#8E2D1E;white-space:nowrap">entrar.</span></h1><span style="font-size:15px;line-height:1.5;color:#5A5145">A palavra-passe foi alterada e terminámos a sessão nos outros dispositivos. Avisámos o contacto da conta desta alteração.</span></div></sc-if>
+</div>
+<sc-if value="{{ temBotao }}" hint-placeholder-val="{{ false }}"><dc-import name="Botao" rotulo="{{ rotulo }}" tipo="submit" seta="{{ sim }}" estado="{{ estB }}" hint-size="100%,52px"></dc-import></sc-if>
+<sc-if value="{{ ePronto }}" hint-placeholder-val="{{ false }}"><dc-import name="Botao" rotulo="Entrar com a nova palavra-passe" seta="{{ sim }}" href="{{ hrefEntrar }}" hint-size="100%,52px"></dc-import></sc-if>
+<sc-if value="{{ naoPronto }}" hint-placeholder-val="{{ false }}"><a href="{{ hrefEntrar }}" style="min-height:44px;display:inline-flex;align-items:center;font-weight:600;color:#8E2D1E;text-decoration:none;font-size:15px;align-self:center">Voltar a entrar</a></sc-if>
+</form>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado": {"editor": "enum", "options": ["", "contacto", "contacto-invalido", "contacto-enviar", "contacto-tel", "contacto-tel-enviar", "codigo", "codigo-sms", "codigo-reenviado", "codigo-errado", "codigo-expirado", "nova", "nova-curta", "nova-diferente", "nova-guardar", "pronto"], "default": ""}, "compacto": {"editor": "boolean", "default": false}, "quieto": {"editor": "boolean", "default": false}, "hrefEntrar": {"editor": null, "default": null}, "$preview": {"width": 500, "height": 620}}'>
+class Component extends DCLogic {
+  state = {};
+  base = { passo: 0, contacto: '', codigo: '', nova: '', repetir: '', erro: '', erroRep: '', cod: '', seg: 42, foco: 0, fase: false, reenviado: false };
+  predefinidos = {
+    contacto: {}, 'contacto-invalido': { contacto: '+244 923 45', erro: 'Faltam 4 dígitos. Ex.: 923 456 789' }, 'contacto-enviar': { contacto: 'ana.manuel@gmail.com', fase: true },
+    'contacto-tel': { contacto: '+244 923 456 789' }, 'contacto-tel-enviar': { contacto: '+244 923 456 789', fase: true }, 'codigo-sms': { passo: 1, contacto: '+244 923 456 789', codigo: '3819', cod: 'foco' },
+    codigo: { passo: 1, contacto: 'ana.manuel@gmail.com', codigo: '3819', cod: 'foco' }, 'codigo-reenviado': { passo: 1, contacto: 'ana.manuel@gmail.com', reenviado: true },
+    'codigo-errado': { passo: 1, contacto: 'ana.manuel@gmail.com', codigo: '381940', cod: 'errado', erro: 'Código errado. Restam 2 tentativas.', seg: 0 },
+    'codigo-expirado': { passo: 1, contacto: 'ana.manuel@gmail.com', codigo: '381947', cod: 'expirado', erro: 'Este código expirou. Peça um novo.', seg: 0 },
+    nova: { passo: 2 }, 'nova-curta': { passo: 2, nova: 'kinaxixi', erro: 'Faltam 2 caracteres.' }, 'nova-diferente': { passo: 2, nova: 'mercado-kinaxixi', repetir: 'mercado-kinaxix', erroRep: 'Não é igual à primeira.' },
+    'nova-guardar': { passo: 2, nova: 'mercado-kinaxixi', repetir: 'mercado-kinaxixi', fase: true }, pronto: { passo: 3 }
+  };
+  painel = el => { this.el = el; };
+  v() { return { ...this.base, ...(this.predefinidos[this.props.estado] || {}), ...this.state }; }
+  componentWillUnmount() { clearTimeout(this.t); clearInterval(this.r); }
+  ir(passo, mais) {
+    this.setState({ passo, erro: '', erroRep: '', fase: false, ...mais }, () => { if (this.el && !matchMedia('(prefers-reduced-motion: reduce)').matches) this.el.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+  }
+  contar() { clearInterval(this.r); this.setState({ seg: 42 }); this.r = setInterval(() => { const s = this.v().seg - 1; this.setState({ seg: Math.max(0, s) }); if (s <= 0) clearInterval(this.r); }, 1000); }
+  erroContacto(x) {
+    const t = x.trim(); if (!t) return 'Escreva o e-mail ou o telemóvel.';
+    if (/[a-z@]/i.test(t)) return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) ? '' : 'E-mail incompleto. Ex.: ana@gmail.com';
+    const d = t.replace(/\D/g, '').replace(/^244/, ''), f = 9 - d.length;
+    return f > 0 ? (f === 1 ? 'Falta 1 dígito' : 'Faltam ' + f + ' dígitos') + '. Ex.: 923 456 789' : f < 0 ? 'O número tem dígitos a mais. Ex.: 923 456 789' : '';
+  }
+  numero(x) { return /^\s*\+?\d/.test(x) && !/[a-z@]/i.test(x); }
+  formatar(x) {
+    if (!this.numero(x)) return x;
+    let d = x.replace(/\D/g, '');
+    if (d.startsWith('244')) d = d.slice(3);
+    if (!d) return '';
+    d = d.slice(0, 9);
+    return '+244 ' + d.replace(/(\d{3})(?=\d)/g, '$1 ');
+  }
+  mudarC = x => this.setState({ contacto: this.formatar(x), erro: '' });
+  mudarCod = x => this.setState({ codigo: x, erro: '', cod: '', reenviado: false });
+  mudarN = x => this.setState({ nova: x, erro: '' });
+  mudarRep = x => this.setState({ repetir: x, erroRep: '' });
+  corrigir = () => { clearInterval(this.r); this.ir(0, { codigo: '', cod: '' }); };
+  reenviar = () => { this.setState({ codigo: '', cod: '', erro: '', reenviado: true, foco: this.v().foco + 1 }); this.contar(); };
+  esperar(f) { this.setState({ fase: true }); this.t = setTimeout(f, 1200); }
+  avancar = e => {
+    e.preventDefault(); const v = this.v(); if (v.fase) return; const foco = v.foco + 1;
+    if (v.passo === 0) { const erro = this.erroContacto(v.contacto); if (erro) return this.setState({ erro, foco }); return this.esperar(() => { this.ir(1); this.contar(); }); }
+    if (v.passo === 1) {
+      if (v.cod === 'expirado') return; if (v.codigo.length < 6) return this.setState({ erro: 'O código tem 6 dígitos.', cod: 'errado', foco });
+      return this.esperar(() => { if (v.codigo !== '381947') return this.setState({ fase: false, cod: 'errado', erro: 'Código errado. Restam 2 tentativas.', foco }); this.setState({ fase: false, cod: 'certo' }); clearInterval(this.r); this.t = setTimeout(() => this.ir(2), 500); });
+    }
+    const n = 10 - v.nova.length;
+    if (n > 0) return this.setState({ erro: n === 1 ? 'Falta 1 caractere.' : 'Faltam ' + n + ' caracteres.', foco });
+    if (v.nova !== v.repetir) return this.setState({ erroRep: 'Não é igual à primeira.' });
+    this.esperar(() => this.ir(3));
+  };
+  renderVals() {
+    const p = this.props, v = this.v(), k = v.passo, reg = ok => ({ sim: ok, nao: !ok, cor: ok ? '#17613A' : '#5A5145' });
+    const ps = [0, 1, 2, 3].map(i => ({ cor: k === 3 || i < k ? '#1A1611' : i === k ? '#8E2D1E' : '#CDBFAA', texto: i <= k ? '#1A1611' : '#6B6255', aqui: i === k ? 'step' : undefined }));
+    const c = v.contacto || 'indicado', mascara = c.includes('@') ? c.replace(/^(.{2}).*@/, '$1•••@') : c.replace(/\d(?=\d*\s?\d{3}$)/g, '•');
+    return {
+      p0: ps[0], p1: ps[1], p2: ps[2], p3: ps[3], eContacto: k === 0, eCodigo: k === 1, eNova: k === 2, ePronto: k === 3, naoPronto: k !== 3, temBotao: k !== 3, painel: this.painel, sim: true, quieto: !!p.quieto, tit: p.compacto ? 32 : 44, modoPronto: p.quieto ? 'parado' : 'montar',
+      iconeC: this.numero(v.contacto) ? 'telefone' : 'mail', via: this.numero(v.contacto) ? 'por SMS' : 'por e-mail',
+      contacto: v.contacto, codigo: v.codigo, nova: v.nova, repetir: v.repetir, erro: v.erro, erroRep: v.erroRep, foco: v.foco, mascara, reenviado: v.reenviado,
+      estC: v.erro ? 'invalido' : '', estCod: v.cod, estN: v.erro ? 'invalido' : '', estRep: v.erroRep ? 'invalido' : '', r1: reg(v.nova.length >= 10), r2: reg(!!v.nova && v.nova === v.repetir),
+      aEsperar: v.seg > 0, podeReenviar: v.seg <= 0, relogio: '0:' + String(v.seg).padStart(2, '0'),
+      rotulo: k === 0 ? (v.fase ? 'A enviar' : 'Enviar código') : k === 1 ? (v.fase ? 'A confirmar' : 'Confirmar código') : v.fase ? 'A guardar' : 'Guardar palavra-passe', estB: v.fase ? 'processar' : v.cod === 'expirado' ? 'indisponivel' : '',
+      hrefEntrar: p.hrefEntrar ?? 'Main.dc.html', avancar: this.avancar, mudarC: this.mudarC, mudarCod: this.mudarCod, mudarN: this.mudarN, mudarRep: this.mudarRep, corrigir: this.corrigir, reenviar: this.reenviar
+    };
+  }
+}
+</script>
+</body>
+</html>

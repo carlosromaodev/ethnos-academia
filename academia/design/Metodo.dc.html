@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Método de pagamento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<button type="button" role="radio" aria-checked="{{ ligado }}" disabled="{{ parado }}" onClick="{{ escolher }}" onFocus="{{ focou }}" onBlur="{{ desfocou }}" style="width:100%;min-height:80px;border:0;margin:0;padding:14px 16px;display:flex;align-items:center;gap:14px;text-align:left;font-family:'Geist',sans-serif;color:#1A1611;background:{{ fundo }};box-shadow:{{ aro }};outline:{{ foco }};outline-offset:2px;cursor:pointer;box-sizing:border-box"><span style="width:42px;height:42px;flex:none;display:block"><sc-if value="{{ m_express }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 64 64" role="img" aria-label="Multicaixa Express" style="width:42px;height:42px;display:block;flex:none"><rect width="64" height="64" fill="#F7941D"></rect><polygon points="-3.00,-9.00 5.00,-27.00 16.00,-21.00 6.00,-6.00" transform="translate(32 32) rotate(0)" fill="#E1251B" stroke="#FFFFFF" stroke-width="2.40" stroke-linejoin="round"></polygon><polygon points="-3.00,-9.00 5.00,-27.00 16.00,-21.00 6.00,-6.00" transform="translate(32 32) rotate(45)" fill="#E1251B" stroke="#FFFFFF" stroke-width="2.40" stroke-linejoin="round"></polygon><polygon points="-3.00,-9.00 5.00,-27.00 16.00,-21.00 6.00,-6.00" transform="translate(32 32) rotate(90)" fill="#E1251B" stroke="#FFFFFF" stroke-width="2.40" stroke-linejoin="round"></polygon><polygon points="-3.00,-9.00 5.00,-27.00 16.00,-21.00 6.00,-6.00" transform="translate(32 32) rotate(135)" fill="#E1251B" stroke="#FFFFFF" stroke-width="2.40" stroke-linejoin="round"></polygon><polygon points="-3.00,-9.00 5.00,-27.00 16.00,-21.00 6.00,-6.00" transform="translate(32 32) rotate(180)" fill="#E1251B" stroke="#FFFFFF" stroke-width="2.40" stroke-linejoin="round"></polygon><polygon points="-3.00,-9.00 5.00,-27.00 16.00,-21.00 6.00,-6.00" transform="translate(32 32) rotate(225)" fill="#E1251B" stroke="#FFFFFF" stroke-width="2.40" stroke-linejoin="round"></polygon><polygon points="-3.00,-9.00 5.00,-27.00 16.00,-21.00 6.00,-6.00" transform="translate(32 32) rotate(270)" fill="#E1251B" stroke="#FFFFFF" stroke-width="2.40" stroke-linejoin="round"></polygon><polygon points="-3.00,-9.00 5.00,-27.00 16.00,-21.00 6.00,-6.00" transform="translate(32 32) rotate(315)" fill="#E1251B" stroke="#FFFFFF" stroke-width="2.40" stroke-linejoin="round"></polygon><circle cx="32" cy="32" r="6.50" fill="#F7941D" stroke="#FFFFFF" stroke-width="2.60"></circle></svg></sc-if><sc-if value="{{ m_ref }}" hint-placeholder-val="{{ false }}"><span style="width:42px;height:42px;background:#1A1611;color:#FBFAF7;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500">REF</span></sc-if><sc-if value="{{ m_transf }}" hint-placeholder-val="{{ false }}"><span style="width:42px;height:42px;background:#233E62;color:#FBFAF7;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M3 21h18M6 17v-7M10 17v-7M14 17v-7M18 17v-7M12 3l8 5H4z"></path></svg></span></sc-if></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:600;line-height:1.25">{{ rotulo }}</span><span style="font-size:14px;line-height:1.4;color:{{ corA }}">{{ apoio }}</span></span><span style="width:22px;height:22px;flex:none;box-shadow:inset 0 0 0 1.5px {{ linha }};display:flex;align-items:center;justify-content:center"><span style="width:12px;height:12px;background:{{ ponto }}"></span></span></button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"marca": {"editor": "enum", "options": ["express", "referencia", "transferencia"], "default": "express"}, "rotulo": {"editor": "text", "default": "Multicaixa Express"}, "apoio": {"editor": "text", "default": "Aprova na app. Confirmação imediata"}, "ligado": {"editor": "boolean", "default": true}, "estado": {"editor": "enum", "options": ["", "foco", "indisponivel"], "default": ""}, "onEscolher": {"editor": null, "default": null}, "$preview": {"width": 640, "height": 84}}'>
+class Component extends DCLogic {
+  state = { foco: false };
+  escolher = () => { if (this.props.onEscolher) this.props.onEscolher(); };
+  focou = e => { if (e.currentTarget.matches(':focus-visible')) this.setState({ foco: true }); };
+  desfocou = () => this.setState({ foco: false });
+  renderVals() {
+    const p = this.props, v = !!p.ligado, n = p.estado === 'indisponivel', m = p.marca ?? 'express';
+    return { ligado: v, parado: n, rotulo: p.rotulo ?? 'Multicaixa Express', apoio: p.apoio ?? 'Aprova na app. Confirmação imediata', corA: n ? '#8E2D1E' : '#5A5145', m_express: m === 'express', m_ref: m === 'referencia', m_transf: m === 'transferencia', fundo: n ? '#EFE9DF' : '#FFFFFF', aro: v ? 'inset 0 0 0 2px #1A1611' : 'inset 0 0 0 1px #E5DDD0', linha: v ? '#1A1611' : '#6B6255', ponto: v ? '#8E2D1E' : 'transparent', foco: this.state.foco || p.estado === 'foco' ? '2px solid #1A1611' : 'none', escolher: this.escolher, focou: this.focou, desfocou: this.desfocou };
+  }
+}
+</script>
+</body>
+</html>

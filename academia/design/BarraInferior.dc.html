@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barra inferior · telemóvel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Principal" style="height:82px;background:#FFFFFF;border-top:1px solid #E5DDD0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 6px 22px;box-sizing:border-box;font-family:'Geist',sans-serif"><a href="Painel-telemovel.dc.html" aria-current="{{ Inicio.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Inicio.peso }};color:{{ Inicio.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Inicio.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-7h6v7"></path></svg>Início</a><a href="OsMeusCursos-telemovel.dc.html" aria-current="{{ Cursos.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Cursos.peso }};color:{{ Cursos.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Cursos.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>Cursos</a><a href="Agenda-telemovel.dc.html" aria-current="{{ Agenda.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Agenda.peso }};color:{{ Agenda.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Agenda.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><rect x="3" y="5" width="18" height="16"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>Agenda</a><a href="Turma-telemovel.dc.html" aria-current="{{ Turma.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Turma.peso }};color:{{ Turma.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Turma.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Turma</a><a href="Perfil-telemovel.dc.html" aria-current="{{ Perfil.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Perfil.peso }};color:{{ Perfil.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Perfil.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>Perfil</a></nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"activo": {"editor": "enum", "options": ["Inicio", "Cursos", "Agenda", "Turma", "Perfil"], "default": "Inicio"}, "$preview": {"width": 390, "height": 82}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.activo ?? 'Inicio', o = {};
+    ['Inicio', 'Cursos', 'Agenda', 'Turma', 'Perfil'].forEach(k => { const s = k === a; o[k] = { aqui: s ? 'page' : undefined, peso: s ? 600 : 400, cor: s ? '#8E2D1E' : '#6B6255', marca: s ? '#8E2D1E' : 'transparent' }; });
+    return o;
+  }
+}
+</script>
+</body>
+</html>

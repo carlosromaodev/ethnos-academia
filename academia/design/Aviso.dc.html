@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aviso persistente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div ref="{{ raiz }}" role="{{ papel }}" style="display:flex;gap:12px;padding:14px 16px;background:{{ fundo }};color:#1A1611;font-family:'Geist',sans-serif"><span style="color:{{ cor }};margin-top:1px"><sc-if value="{{ i_erro }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"></path><path d="M12 7v6M12 16.5v.5"></path></svg></sc-if><sc-if value="{{ i_aviso }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17v.5"></path></svg></sc-if><sc-if value="{{ i_info }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><rect x="3" y="3" width="18" height="18"></rect><path d="M12 11v6M12 7v.5"></path></svg></sc-if><sc-if value="{{ i_sucesso }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:600;line-height:1.35;color:{{ cor }}">{{ titulo }}</span><sc-if value="{{ texto }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;line-height:1.45;color:#3A332A">{{ texto }}</span></sc-if><sc-if value="{{ hrefAcao }}" hint-placeholder-val="{{ false }}"><a href="{{ hrefAcao }}" style="align-self:flex-start;min-height:28px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:{{ cor }};text-decoration:underline;text-underline-offset:3px">{{ acao }}</a></sc-if></span></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tom": {"editor": "enum", "options": ["erro", "aviso", "info", "sucesso"], "default": "erro"}, "titulo": {"editor": "text", "default": "Dados incorrectos"}, "texto": {"editor": "text", "default": "Confirme o e-mail e a palavra-passe. Restam 4 tentativas."}, "acao": {"editor": "text", "default": ""}, "hrefAcao": {"editor": null, "default": null}, "$preview": {"width": 420, "height": 96}}'>
+class Component extends DCLogic {
+  raiz = el => { this.el = el; };
+  componentDidMount() { if (this.el && !this.props.quieto && !matchMedia('(prefers-reduced-motion: reduce)').matches) this.el.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  renderVals() {
+    const p = this.props, t = p.tom ?? 'erro', c = { erro: ['#F3E6E1', '#8E2D1E'], aviso: ['#F6EBD6', '#6E4B0C'], info: ['#E4E9F0', '#233E62'], sucesso: ['#E8F2EC', '#17613A'] }[t];
+    return { raiz: this.raiz, papel: t === 'erro' ? 'alert' : 'status', fundo: c[0], cor: c[1], titulo: p.titulo ?? 'Não foi possível entrar', texto: p.texto ?? '', acao: p.acao ?? '', hrefAcao: p.hrefAcao ?? '', i_erro: t === 'erro', i_aviso: t === 'aviso', i_info: t === 'info', i_sucesso: t === 'sucesso' };
+  }
+}
+</script>
+</body>
+</html>

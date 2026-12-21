@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barra inferior · administração</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Administração" style="height:82px;background:#FFFFFF;border-top:1px solid #E5DDD0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 6px 22px;box-sizing:border-box;font-family:'Geist',sans-serif"><a href="AdminInicio-telemovel.dc.html" aria-current="{{ Geral.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Geral.peso }};color:{{ Geral.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Geral.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>Início</a><a href="Admin-pagamentos-telemovel.dc.html" aria-current="{{ Pagamentos.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Pagamentos.peso }};color:{{ Pagamentos.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Pagamentos.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><rect x="2" y="5" width="20" height="14"></rect><path d="M2 10h20"></path></svg>Pagar</a><a href="AdminTurmas-telemovel.dc.html" aria-current="{{ Turmas.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Turmas.peso }};color:{{ Turmas.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Turmas.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>Turmas</a><a href="AdminCursos-telemovel.dc.html" aria-current="{{ Cursos.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Cursos.peso }};color:{{ Cursos.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Cursos.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>Cursos</a><a href="AdminEducadores-telemovel.dc.html" aria-current="{{ Educadores.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Educadores.peso }};color:{{ Educadores.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Educadores.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11.5V17c3 2.6 9 2.6 12 0v-5.5"></path></svg>Equipa</a></nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"activo": {"editor": "enum", "options": ["Geral", "Pagamentos", "Turmas", "Cursos", "Educadores", "Cupoes"], "default": "Pagamentos"}, "$preview": {"width": 390, "height": 82}}'>
+class Component extends DCLogic {
+  renderVals() { const a = this.props.activo ?? 'Pagamentos', o = {}; ['Geral', 'Pagamentos', 'Turmas', 'Cursos', 'Educadores'].forEach(k => { const s = k === a; o[k] = { aqui: s ? 'page' : undefined, peso: s ? 600 : 400, cor: s ? '#8E2D1E' : '#5A5145', marca: s ? '#8E2D1E' : 'transparent' }; }); return o; }
+}
+</script>
+</body>
+</html>
