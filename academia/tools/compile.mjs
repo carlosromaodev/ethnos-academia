@@ -45,7 +45,7 @@ const attrNames = {
   rowspan: 'rowSpan', srcset: 'srcSet', crossorigin: 'crossOrigin', enterkeyhint: 'enterKeyHint',
   spellcheck: 'spellCheck', autofocus: 'autoFocus', autocapitalize: 'autoCapitalize', novalidate: 'noValidate',
   'xlink:href': 'xlinkHref', 'xml:space': 'xmlSpace', datetime: 'dateTime', contenteditable: 'contentEditable',
-  playsinline: 'playsInline', allowfullscreen: 'allowFullScreen', frameborder: 'frameBorder', accesskey: 'accessKey',
+  playsinline: 'playsInline', autoplay: 'autoPlay', allowfullscreen: 'allowFullScreen', frameborder: 'frameBorder', accesskey: 'accessKey',
 };
 const camel = s => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 
@@ -57,13 +57,13 @@ const remendos = {
   // Catálogo: a fotografia de cada curso passa a prévia de 3 s em ciclo, do vídeo do curso.
   Catalogo: [
     [/<img src="\/_blob\/([a-f0-9]{32})" alt="" style="([^"]*)">/g, (m, b, st) => cartoes[b]
-      ? `<video data-previa="3" data-modo="ciclo" data-inicio="${VIDEOS[cartoes[b]].inicio}" src="${VIDEOS[cartoes[b]].src}" poster="/_blob/${b}" preload="none" playsinline="" aria-hidden="true" style="${st}"></video>`
+      ? `<video data-previa="3" data-modo="ciclo" data-inicio="${VIDEOS[cartoes[b]].inicio}" src="${VIDEOS[cartoes[b]].src}#t=${VIDEOS[cartoes[b]].inicio}" poster="/_blob/${b}" preload="metadata" playsinline="" aria-hidden="true" style="${st}"></video>`
       : m],
   ],
   // Curso: o vídeo toca sozinho no topo durante 7 s e pára; o resto abre com a inscrição.
   Curso: [
     [/<img src="\{\{ k\.im \}\}" alt="" style="([^"]*)">/g,
-      '<video data-previa="7" data-modo="parar" data-inicio="{{ k.vi }}" src="{{ k.vid }}" poster="{{ k.im }}" preload="auto" playsinline="" aria-label="Prévia do curso" style="$1"></video><span class="ea-previa-fim" role="status">Prévia · o curso completo abre com a inscrição</span>'],
+      '<video data-previa="7" data-modo="parar" data-inicio="{{ k.vi }}" src="{{ k.vid }}" poster="{{ k.im }}" preload="auto" playsinline="" autoplay="" aria-label="Prévia do curso" style="$1"></video><span class="ea-previa-fim" role="status">Prévia · o curso completo abre com a inscrição</span>'],
   ],
   // A aula passa a ter um <video> verdadeiro no lugar da fotografia, e a barra
   // de posição segue a duração do vídeo.

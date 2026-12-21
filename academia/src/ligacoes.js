@@ -181,7 +181,7 @@ export const ligacoes = {
     renderVals() {
       const o = super.renderVals();
       const slug = (courses.find(c => c.curso === this.props.curso) || courses[0]).slug, v = VIDEOS[slug];
-      return { ...o, k: { ...(o.k || {}), vid: v.src, vi: v.inicio } };
+      return { ...o, k: { ...(o.k || {}), vid: v.src + '#t=' + v.inicio, vi: v.inicio } };
     }
   },
 
