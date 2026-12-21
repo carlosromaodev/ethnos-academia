@@ -47,5 +47,11 @@
       "destination": "/academia.html",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/v1/:path*",
+      "destination": "https://api-189-11-182-209.sslip.io/api/v1/:path*"
+    }
   ]
 }
