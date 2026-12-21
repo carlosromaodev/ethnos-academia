@@ -65,7 +65,7 @@ function Screen({ found, compact }) {
   if (route.screen === 'Sistema') return h(Sistema, { folha: found.params.folha, compact });
   if (!C) return h(Carregar);
   // Entrada da equipa: discreta, no canto do ecrã de entrar.
-  if (route.screen === 'Acesso') return h(Fragment, null, h(C, { ...C.defaults, ...props }),
+  if (route.screen === 'Acesso') return h(Fragment, null, h(C, { ...C.defaults, ...props, quieto: !!reducedQuery?.matches }),
     props.fluxo === 'entrar' ? h('a', { className: 'ea-equipa', href: '#/admin/entrar' }, 'Equipa') : null);
   return h(C, { ...C.defaults, ...props, compacto: compact });
 }

@@ -20,7 +20,7 @@ if (cmd === 'criar-admin') {
   db.prepare("INSERT INTO utilizadores (nome, telefone, senha, papel, criado) VALUES (?, ?, ?, 'admin', ?)").run(a, tel(b), await cifrarSenha(senha), Date.now());
   console.log('Administrador criado.');
 } else if (cmd === 'criar') {
-  const [, , , , papel = 'aluno', mail = null] = process.argv;
+  const [, , , , , papel = 'aluno', mail = null] = process.argv;
   const senha = process.env.NOVA_SENHA || '';
   if (senha.length < 12) { console.error('Defina NOVA_SENHA com 12 caracteres ou mais.'); process.exit(1); }
   if (!['aluno', 'educador', 'admin'].includes(papel)) { console.error('Papel: aluno, educador ou admin.'); process.exit(1); }

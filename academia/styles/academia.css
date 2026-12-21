@@ -132,3 +132,12 @@ button:not(:disabled):active, a[role="button"]:active { transform: scale(.97); t
   .ea-largo[data-ecra="Acesso"] form { gap: 6px !important; }
   .ea-largo[data-ecra="Acesso"] form h1 { font-size: 44px !important; }
 }
+
+/* Painel do símbolo (entrar, computador): as peças estão desenhadas para 940 px
+   de altura; com a página à altura da janela, o desenho fica a 940 px e centrado. */
+.ea-largo[data-ecra="Acesso"] [data-anima][aria-hidden="true"] {
+  inset: auto 0 auto 0 !important; top: 50% !important; height: 940px; transform: translateY(-50%);
+}
+@media (max-height: 760px) {
+  .ea-largo[data-ecra="Acesso"] [data-anima][aria-hidden="true"] { transform: translateY(-50%) scale(.78); }
+}
