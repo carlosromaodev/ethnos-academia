@@ -54,6 +54,9 @@ const camel = s => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 import { VIDEOS } from '../src/videos.js';
 const cartoes = {"2519471fa2067f0b8164c8c46eb7cb2e": "etnografia", "73e65b7359a957a63cf016cfd2f906c5": "escrita", "c9b9347e7d128268a751e79bb76d7f3e": "inteligencia-cultural", "675c1e2f0684b103dadad692a9f1bb36": "patrimonio", "d29a816fa9949d2c1471852daa3c87a4": "documentario", "8f850d8964dbc654e6a6ab6e776cde11": "consultoria"};
 const remendos = {
+  // Texto pedido: «Cursos e turma» em vez de «Cursos em turma».
+  AcessoDesktop: [[/Cursos em turma,/g, 'Cursos e turma,']],
+  'M10-Boas-vindas': [[/Cursos em turma,/g, 'Cursos e turma,']],
   // Catálogo: a fotografia de cada curso passa a prévia de 3 s em ciclo, do vídeo do curso.
   Catalogo: [
     [/<img src="\/_blob\/([a-f0-9]{32})" alt="" style="([^"]*)">/g, (m, b, st) => cartoes[b]
