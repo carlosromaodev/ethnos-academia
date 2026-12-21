@@ -36,7 +36,7 @@ export function criarApp(config, { db, fetcher, registo = console }) {
     if (!r.ok) registo.error(`[ombala] ${r.status} ${JSON.stringify(r.dados)}`);
     return r;
   };
-  const codigos = new Codigos({ chave: config.chaveCodigos, sms });
+  const codigos = new Codigos({ chave: config.chaveCodigos, sms, db });
   const porIp = limitador(300), entradas = new Map();
   const q = {
     porTelefone: db.prepare('SELECT * FROM utilizadores WHERE telefone = ?'),

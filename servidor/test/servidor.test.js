@@ -187,3 +187,15 @@ test('tecto global de SMS', async () => {
   const r = await c.enviar('+244939999999', '939999999');
   assert.equal(r.estado, 503); assert.equal(n, TECTO_HORA);
 });
+
+test('tecto de SMS: pedidos em simultâneo e reinício', async () => {
+  const { TECTO_HORA } = await import('../src/codigos.js');
+  const db = abrirBase(':memory:');
+  let n = 0;
+  const lento = async () => { n++; await new Promise(r => setTimeout(r, 20)); return { ok: true }; };
+  const c = new Codigos({ chave: 'k', sms: lento, db });
+  await Promise.all(Array.from({ length: TECTO_HORA + 10 }, (_, i) => c.enviar('+24493' + String(1000000 + i), '93' + String(1000000 + i))));
+  assert.equal(n, TECTO_HORA);
+  const outro = new Codigos({ chave: 'k', sms: lento, db });
+  assert.equal((await outro.enviar('+244949999999', '949999999')).estado, 503);
+});

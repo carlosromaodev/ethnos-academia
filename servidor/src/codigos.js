@@ -12,7 +12,7 @@ export const TECTO_DIA = Number(process.env.ETHNOS_SMS_POR_DIA || 150);
 const FINALIDADES = { registo: 'confirmar a sua conta', entrada: 'entrar', recuperar: 'recuperar a palavra-passe' };
 
 export class Codigos {
-  constructor({ chave, sms, agora = () => Date.now(), gerar = () => String(randomInt(0, 1e6)).padStart(6, '0') }) {
+  constructor({ chave, sms, db, agora = () => Date.now(), gerar = () => String(randomInt(0, 1e6)).padStart(6, '0') }) {
     if (!chave) throw new Error('ETHNOS_CHAVE_CODIGOS em falta.');
     this.chave = chave;
     this.sms = sms;
@@ -20,7 +20,12 @@ export class Codigos {
     this.gerar = gerar;
     this.pendentes = new Map(); // telefone|finalidade → { hash, expira, tentativas }
     this.envios = new Map();    // telefone → [instantes]
-    this.todos = [];             // instantes de todos os SMS das últimas 24 h
+    // Instantes de todos os SMS das últimas 24 h. Com base de dados, sobrevivem a reinícios.
+    this.db = db;
+    if (db) {
+      db.exec('CREATE TABLE IF NOT EXISTS sms_envios (quando INTEGER NOT NULL)');
+      this.todos = db.prepare('SELECT quando FROM sms_envios WHERE quando > ?').all(agora() - 86400e3).map(r => r.quando);
+    } else this.todos = [];
   }
 
   hash(telefone, finalidade, codigo) {
@@ -50,13 +55,20 @@ export class Codigos {
       return { ok: false, estado: 503, erro: 'O envio de códigos está em pausa. Tente dentro de uma hora.' };
     }
     if (historico.length >= ENVIOS_POR_HORA) return { ok: false, estado: 429, erro: 'Demasiados pedidos. Tente mais tarde.', esperar: 3600 };
+    // Reserva a vaga antes de enviar (pedidos em simultâneo não passam o tecto) e liberta-a se falhar.
+    this.todos.push(t);
+    const chaveEnvio = telefone + '|' + finalidade;
+    this.envios.set(chaveEnvio, [...historico, t]);
     const codigo = this.gerar();
     const mensagem = `ETHNOS: o seu código para ${FINALIDADES[finalidade]} é ${codigo}. Válido por 5 minutos. Não o partilhe.`;
     const envio = await this.sms(destino, mensagem, codigo);
-    if (!envio.ok) return { ok: false, estado: 502, erro: 'Não foi possível enviar o SMS. Tente de novo.' };
+    if (!envio.ok) {
+      const i = this.todos.lastIndexOf(t); if (i >= 0) this.todos.splice(i, 1);
+      this.envios.set(chaveEnvio, historico);
+      return { ok: false, estado: 502, erro: 'Não foi possível enviar o SMS. Tente de novo.' };
+    }
+    if (this.db) this.db.prepare('INSERT INTO sms_envios (quando) VALUES (?)').run(t);
     this.pendentes.set(telefone + '|' + finalidade, { hash: this.hash(telefone, finalidade, codigo), expira: t + VALIDADE_MS, tentativas: 0 });
-    this.envios.set(telefone + '|' + finalidade, [...historico, t]);
-    this.todos.push(t);
     return { ok: true, validade: VALIDADE_MS / 1000, reenvio: REENVIO_MS / 1000 };
   }
 
