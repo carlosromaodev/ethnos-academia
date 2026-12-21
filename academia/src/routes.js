@@ -53,7 +53,7 @@ export const routes = [
 ];
 
 // Rotas da primeira versão da Academia, usadas pela página inicial.
-const legacy = { '': '/cursos', curso: '/cursos/etnografia', 'curso-1': '/cursos/inteligencia-cultural', 'curso-5': '/cursos/escrita', catalogo: '/cursos', entrar: '/entrar', painel: '/painel', mural: '/turma', certificados: '/certificados', inicio: '/cursos' };
+const legacy = { '': '/entrar', curso: '/cursos/etnografia', 'curso-1': '/cursos/inteligencia-cultural', 'curso-5': '/cursos/escrita', catalogo: '/cursos', entrar: '/entrar', painel: '/painel', mural: '/turma', certificados: '/certificados', inicio: '/entrar' };
 
 const fileRoute = {};
 for (const r of routes) for (const f of r.files || []) fileRoute[f] = r.path;

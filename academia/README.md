@@ -81,6 +81,10 @@ Endereços com `#`, para funcionar em qualquer alojamento estático sem reescrit
 H4. Rotas antigas usadas pela página inicial (`#catalogo`, `#entrar`, `#curso-5`…)
 continuam a abrir o ecrã certo.
 
+A Academia abre sempre em **Entrar** (`/academia.html` sem `#`, ou `#inicio` vindo do botão
+«Academia» da página inicial), como no ecrã `Main` do design. A Academia antiga (`/legacy`)
+foi retirada; `vercel.json` redirecciona `/legacy/*`, `/portal.html` e `/academia` para `/academia.html`.
+
 Qualquer ecrã aceita `?estado=` para abrir um estado de demonstração do desenho, por
 exemplo `#/painel?estado=sem-rede` ou `#/cursos/escrita?estado=sem-vagas`. Os nomes
 estão em `predefinidos` dentro de cada `.dc.html`.

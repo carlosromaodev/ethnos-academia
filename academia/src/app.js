@@ -78,7 +78,7 @@ function App() {
   const key = found.route ? found.path + '?' + (found.props?.estado || '') : 'nada';
 
   useEffect(() => {
-    if (!location.hash) history.replaceState(null, '', '#/cursos');
+    if (!location.hash) history.replaceState(null, '', '#/entrar');
   }, []);
 
   useLayoutEffect(() => {

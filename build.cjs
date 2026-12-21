@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 
-for (const name of ['assets', 'legacy']) {
+for (const name of ['assets']) {
   fs.cpSync(name, 'dist/' + name, { recursive: true, filter: (source) => source !== require('node:path').join('assets', 'home') });
 }
 // Academia: compilada a partir do Design system (academia/design).
