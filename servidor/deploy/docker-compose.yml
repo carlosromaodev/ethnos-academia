@@ -1,0 +1,20 @@
+# Backend da ETHNOS na VPS, atrás do Caddy com HTTPS automático.
+services:
+  api:
+    build: ..
+    env_file: ../.env
+    restart: unless-stopped
+    expose: ["3333"]
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      ETHNOS_API_DOMINIO: ${ETHNOS_API_DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  caddy_data:
+  caddy_config:
