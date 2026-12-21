@@ -37,7 +37,7 @@ export function criarApp(config, { db, fetcher, registo = console }) {
     return r;
   };
   const codigos = new Codigos({ chave: config.chaveCodigos, sms });
-  const porIp = limitador(60), entradas = new Map();
+  const porIp = limitador(300), entradas = new Map();
   const q = {
     porTelefone: db.prepare('SELECT * FROM utilizadores WHERE telefone = ?'),
     porEmail: db.prepare('SELECT * FROM utilizadores WHERE email = ?'),
@@ -300,7 +300,8 @@ export function criarApp(config, { db, fetcher, registo = console }) {
       res.writeHead(204, { ...cors, 'Access-Control-Allow-Methods': 'GET, POST, DELETE', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' });
       return res.end();
     }
-    const ip = (config.confiarProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || '?';
+    // Atrás da Vercel e do proxy da VPS, o IP do aluno vem nos cabeçalhos de reencaminhamento.
+    const ip = (config.confiarProxy && String(req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || '?';
     if (!porIp(ip)) return responder(res, 429, { erro: 'Demasiados pedidos.' }, cors);
 
     let rota, p = {};
