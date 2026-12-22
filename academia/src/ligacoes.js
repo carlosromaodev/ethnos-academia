@@ -163,6 +163,8 @@ export const ligacoes = {
         if (m || s) return this.setState({ av: '', er: { mail: m ? 'Escreva o e-mail completo.' : '', senha: s ? 'Escreva a palavra-passe.' : '' } });
         this.setState({ fase: 'e' });
         const r = await pedir('POST', '/admin/sessao', { identificador: v.mail, senha: v.senha }, { renovar: false });
+        // Servidor com ETHNOS_ADMIN_SMS=0: entra logo, sem código.
+        if (r.ok && r.dados.utilizador) { entrou(r.dados); return this.ir({ fase: '', f: 'k' }); }
         if (r.ok) { this.desafio = r.dados.desafio; return this.ir({ fase: '', f: 'c', av: '', cod: '', ce: '' }); }
         if (r.estado === 403 && r.dados.semAcesso) return this.ir({ fase: '', f: 'n' });
         if (r.estado === 401) return this.setState({ fase: '', av: 'dados', n: r.dados.restam ?? 4, senha: '' });

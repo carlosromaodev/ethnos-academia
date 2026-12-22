@@ -155,7 +155,7 @@ test('recuperar a palavra-passe fecha as outras sessões', async () => {
 test('administração: palavra-passe, código por SMS e decisão da inscrição', async () => {
   let codigo;
   const fetcher = async (url, init) => { codigo = JSON.parse(init.body).message.match(/\d{6}/)[0]; return new Response('{}', { status: 201 }); };
-  const config = lerConfig({ ETHNOS_CHAVE_CODIGOS: 'k', ETHNOS_CHAVE_JWT: 'j'.repeat(32), OMBALA_API_TOKEN: 'tok' });
+  const config = lerConfig({ ETHNOS_CHAVE_CODIGOS: 'k', ETHNOS_CHAVE_JWT: 'j'.repeat(32), OMBALA_API_TOKEN: 'tok', ETHNOS_ADMIN_SMS: '1' });
   const db = abrirBase(':memory:');
   const { cifrarSenha } = await import('../src/seguranca.js');
   db.prepare("INSERT INTO utilizadores (nome, telefone, email, senha, papel, criado) VALUES ('Sílvia Neto', '+244911000000', 'silvia@ethnos.ao', ?, 'admin', 0)").run(await cifrarSenha('trabalho-2027-seguro'));
@@ -176,6 +176,32 @@ test('administração: palavra-passe, código por SMS e decisão da inscrição'
     assert.equal((await pedir('POST', '/v1/admin/sessao/codigo', { desafio: a.dados.desafio, codigo: '000000' })).estado, 401);
     assert.equal((await pedir('POST', '/v1/admin/sessao/codigo', { desafio: a.dados.desafio, codigo })).estado, 200);
     assert.equal((await pedir('GET', '/v1/admin/inscricoes')).estado, 200);
+  } finally { srv.close(); }
+});
+
+test('administração sem código por SMS (ETHNOS_ADMIN_SMS=0)', async () => {
+  let sms = 0;
+  const fetcher = async () => { sms++; return new Response('{}', { status: 201 }); };
+  const config = lerConfig({ ETHNOS_CHAVE_CODIGOS: 'k', ETHNOS_CHAVE_JWT: 'j'.repeat(32), OMBALA_API_TOKEN: 'tok', ETHNOS_ADMIN_SMS: '0' });
+  const db = abrirBase(':memory:');
+  const { cifrarSenha } = await import('../src/seguranca.js');
+  db.prepare("INSERT INTO utilizadores (nome, telefone, email, senha, papel, criado) VALUES ('Sílvia Neto', '+244911000000', 'silvia@ethnos.ao', ?, 'admin', 0)").run(await cifrarSenha('trabalho-2027-seguro'));
+  db.prepare("INSERT INTO utilizadores (nome, telefone, email, senha, papel, criado) VALUES ('Aluna', '+244911000001', 'aluna@ethnos.ao', ?, 'aluno', 0)").run(await cifrarSenha('trabalho-2027-seguro'));
+  const srv = createServer(criarApp(config, { db, fetcher, registo: { info() {}, error() {} } }));
+  await new Promise(r => srv.listen(0, r));
+  const base = 'http://127.0.0.1:' + srv.address().port, jar = {};
+  const pedir = async (m, c, corpo) => {
+    const r = await fetch(base + c, { method: m, headers: { 'Content-Type': 'application/json', Cookie: Object.entries(jar).map(([k, v]) => k + '=' + v).join('; ') }, body: corpo ? JSON.stringify(corpo) : undefined });
+    for (const x of r.headers.getSetCookie()) { const [kv] = x.split(';'); const [k, v] = kv.split('='); if (v) jar[k] = v; else delete jar[k]; }
+    return { estado: r.status, dados: await r.json() };
+  };
+  try {
+    assert.equal((await pedir('POST', '/v1/admin/sessao', { identificador: 'silvia@ethnos.ao', senha: 'errada-errada' })).estado, 401);
+    assert.equal((await pedir('POST', '/v1/admin/sessao', { identificador: 'aluna@ethnos.ao', senha: 'trabalho-2027-seguro' })).estado, 403);
+    const a = await pedir('POST', '/v1/admin/sessao', { identificador: 'silvia@ethnos.ao', senha: 'trabalho-2027-seguro' });
+    assert.equal(a.estado, 200); assert.equal(a.dados.utilizador.admin, true);
+    assert.equal((await pedir('GET', '/v1/admin/inscricoes')).estado, 200);
+    assert.equal(sms, 0);
   } finally { srv.close(); }
 });
 

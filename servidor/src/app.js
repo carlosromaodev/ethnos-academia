@@ -182,6 +182,10 @@ export function criarApp(config, { db, fetcher, registo = console }) {
       }
       entradas.delete(chave);
       if (u.papel !== 'admin') throw new Erro(403, 'Esta conta não tem acesso à administração.', { semAcesso: true });
+      if (!config.adminSms) {
+        registar(u.id, 'admin.entrou', u.id);
+        return { corpo: { utilizador: { ...perfil(u), admin: true }, inscricoes: [] }, cookies: abrirSessao(u, 2) };
+      }
       const n = normalizarTelefone(u.telefone);
       if (!n) throw new Erro(503, 'A conta não tem telemóvel para o código.');
       if (!config.simularSms && !ombala.configurado) throw new Erro(503, 'O envio de SMS não está configurado.');

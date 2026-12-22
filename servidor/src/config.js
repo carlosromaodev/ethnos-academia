@@ -17,6 +17,9 @@ export function lerConfig(env = process.env) {
     chaveJWT: env.ETHNOS_CHAVE_JWT || '',
     simularSms: env.ETHNOS_SMS_SIMULAR === '1',
     inscricaoAutomatica: env.ETHNOS_INSCRICAO_AUTOMATICA === '1',
+    // Código por SMS na entrada da administração (ligado salvo ETHNOS_ADMIN_SMS=0).
+    // Na VPS está a 0 a pedido do dono (22/12/2026).
+    adminSms: env.ETHNOS_ADMIN_SMS !== '0',
     confiarProxy: env.ETHNOS_CONFIAR_PROXY !== '0',
   };
 }
