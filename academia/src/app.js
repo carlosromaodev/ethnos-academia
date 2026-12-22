@@ -77,6 +77,10 @@ function Fechado({ titulo, texto, accoes }) {
     h('div', { className: 'ea-falha-accoes' }, ...accoes.map(([rot, href]) => h('a', { href, key: href }, rot))));
 }
 
+// Casa de cada conta: o educador vai para o painel do educador, o admin com
+// sessão de administração para a administração, o aluno para o seu painel.
+const casa = u => !u ? '#/cursos' : u.papel === 'educador' ? '#/educador' : u.papel === 'admin' && u.admin ? '#/admin' : '#/painel';
+
 // Quem pode abrir cada área (folha H4). Devolve null quando pode,
 // { ir } para mandar para outro ecrã, ou { fechado } para mostrar porquê.
 function decidir(found, s) {
@@ -84,7 +88,7 @@ function decidir(found, s) {
   const u = s.utilizador;
   if (found.route?.screen === 'Sair') return null;
   if (area === 'publico') {
-    if (u && found.path === '/entrar') return { ir: '#/painel' };
+    if (u && found.path === '/entrar') return { ir: casa(u) };
     if (u?.admin && found.path === '/admin/entrar') return { ir: '#/admin' };
     return null;
   }
@@ -95,6 +99,8 @@ function decidir(found, s) {
   }
   if (area === 'admin' && !(u.papel === 'admin' && u.admin)) return u.papel === 'admin' ? { ir: '#/admin/entrar', volta: true } : { fechado: SEM_ACESSO };
   if (area === 'educador' && !['educador', 'admin'].includes(u.papel)) return { fechado: { titulo: 'Esta área é para educadores.', texto: 'Se quer ensinar na ETHNOS, faça o pedido de conta de educador.', accoes: [['Pedir conta de educador', '#/ensinar'], ['Voltar ao painel', '#/painel']] } };
+  // O painel do aluno não é a casa do educador.
+  if (found.path === '/painel' && u.papel === 'educador') return { ir: '#/educador' };
   if (area === 'equipa' && !['educador', 'admin'].includes(u.papel)) return { fechado: SEM_ACESSO };
   if (area === 'inscrito' && u.papel === 'aluno') {
     const curso = found.props?.cursoId;
@@ -120,9 +126,9 @@ function App() {
   const lastGood = useRef(null);
   useEffect(() => { carregar(); }, []);
 
-  // Início da Academia: o catálogo para quem visita, o painel para quem entrou.
+  // Início da Academia: o catálogo para quem visita, a casa da conta para quem entrou.
   const inicio = !hash || hash === '#' || hash === '#/' || hash === '#inicio';
-  let found = match(inicio ? (s.utilizador ? '#/painel' : '#/cursos') : hash);
+  let found = match(inicio ? casa(s.utilizador) : hash);
   if (found === null) found = lastGood.current || match('#/cursos'); // #termos, #reembolso: âncoras dentro do ecrã
   else lastGood.current = found;
   // Quem visita vê o catálogo no modo «sem conta», com Entrar e Criar conta no topo.
@@ -132,7 +138,7 @@ function App() {
   const key = found.route ? found.path + '?' + (found.props?.estado || '') : 'nada';
 
   useEffect(() => {
-    if (inicio && s.pronto) history.replaceState(null, '', s.utilizador ? '#/painel' : '#/cursos');
+    if (inicio && s.pronto) history.replaceState(null, '', casa(s.utilizador));
   }, [inicio, s.pronto, s.utilizador]);
 
   useEffect(() => {
