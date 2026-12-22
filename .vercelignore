@@ -1,0 +1,15 @@
+# Originais de design, arquivos de trabalho e testes locais
+uploads
+_gen
+*.zip
+/Guia de marca ethnos/
+*.env*
+.expo
+.thumbnail
+dist
+deck-stage.js
+image-slot.js
+support.js
+tests
+preview.cjs
+servidor

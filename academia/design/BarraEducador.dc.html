@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barra inferior · educador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Educador" style="height:82px;background:#FFFFFF;border-top:1px solid #E5DDD0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 6px 22px;box-sizing:border-box;font-family:'Geist',sans-serif"><a href="EducadorPainel-telemovel.dc.html" aria-current="{{ Painel.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Painel.peso }};color:{{ Painel.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Painel.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M3 10l9-7 9 7v11H3z"></path><path d="M9 21v-7h6v7"></path></svg>Painel</a><a href="Correccoes-telemovel.dc.html" aria-current="{{ Correccoes.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Correccoes.peso }};color:{{ Correccoes.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Correccoes.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M4 20h4L20 8l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Corrigir</a><a href="TurmaEducador-telemovel.dc.html" aria-current="{{ Turmas.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Turmas.peso }};color:{{ Turmas.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Turmas.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>Turmas</a><a href="EducadorVideos-telemovel.dc.html" aria-current="{{ Videos.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Videos.peso }};color:{{ Videos.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Videos.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><rect x="2" y="6" width="13" height="12"></rect><path d="M15 11l7-4v10l-7-4z"></path></svg>Vídeos</a><a href="CriarCurso-telemovel.dc.html" aria-current="{{ Cursos.aqui }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:{{ Cursos.peso }};color:{{ Cursos.cor }};position:relative;text-decoration:none"><span style="position:absolute;top:-8px;width:24px;height:3px;background:{{ Cursos.marca }}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>Cursos</a></nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"activo": {"editor": "enum", "options": ["Painel", "Correccoes", "Turmas", "Videos", "Cursos"], "default": "Painel"}, "$preview": {"width": 390, "height": 82}}'>
+class Component extends DCLogic {
+  renderVals() { const a = this.props.activo ?? 'Painel', n = Number(this.props.pendentes ?? 4), o = { pend: String(n), temPend: n > 0 }; ["Painel", "Correccoes", "Turmas", "Videos", "Cursos"].forEach(k => { const s = k === a; o[k] = { aqui: s ? 'page' : undefined, peso: s ? 600 : 400, cor: s ? '#8E2D1E' : '#5A5145', marca: s ? '#8E2D1E' : 'transparent' }; }); return o; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+/* Base da Academia: só o que os ecrãs do desenho não trazem consigo. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--cor-papel); color: var(--cor-tinta); font: var(--texto-corpo); -webkit-font-smoothing: antialiased; }
+a { color: var(--cor-tinta); }
+a:hover { color: var(--cor-terracota); }
+img { max-width: 100%; }
+button, input, textarea, select { font: inherit; color: inherit; }
+#academia { outline: none; min-height: 100vh; min-height: 100dvh; overflow-x: clip; }
+
+/* Foco sempre visível, a tinta (H7: «Funciona só com teclado»). */
+:focus-visible { outline: 2px solid var(--cor-tinta); outline-offset: 2px; }
+[data-ea="menu"] :focus-visible { outline-color: var(--cor-branco-quente); }
+
+/* Pressão: escala 0,97 em 120 ms (F4). */
+button:not(:disabled):active, a[role="button"]:active { transform: scale(.97); transition: transform var(--mov-pressao); }
+
+/* Telemóvel: a barra inferior fica presa em baixo e o conteúdo acaba 82 px antes (H3). */
+[data-ea="barra"] {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  padding-bottom: max(22px, env(safe-area-inset-bottom)) !important;
+}
+#academia:has([data-ea="barra"]) { padding-bottom: var(--barra); }
+
+/* Ecrãs desktop: o menu lateral acompanha a página. */
+.ea-largo [data-ea="menu"] { position: sticky; top: 0; height: 100vh !important; min-height: 0 !important; overflow-y: auto; }
+
+/* Falha e página inexistente */
+.ea-falha { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: var(--esp-4); padding: var(--esp-7); max-width: 720px; font-family: var(--letra); }
+.ea-falha h1 { margin: 0; font: var(--texto-titulo-2); letter-spacing: -.05em; }
+.ea-falha p { margin: 0; color: var(--cor-texto-2); }
+.ea-falha-accoes { display: flex; gap: var(--esp-3); flex-wrap: wrap; }
+.ea-falha-accoes a, .ea-falha-accoes button { height: var(--alt-grande); padding: 0 var(--esp-5); display: inline-flex; align-items: center; border: 0; background: var(--cor-terracota); color: var(--cor-branco-quente); text-decoration: none; font-weight: 600; cursor: pointer; }
+.ea-falha-accoes button { background: var(--cor-tinta); }
+
+/* Documentação viva (#/sistema) */
+.ea-sistema { display: grid; grid-template-columns: var(--menu) minmax(0, 1fr); min-height: 100vh; font-family: var(--letra); }
+.ea-sistema-menu { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--cor-tinta); color: var(--cor-branco-quente); padding: 24px 14px; display: flex; flex-direction: column; gap: 22px; }
+.ea-sistema-menu a { color: var(--cor-branco-quente); text-decoration: none; display: flex; align-items: center; min-height: var(--alt-medio); padding: 0 10px; font: var(--texto-apoio); }
+.ea-sistema-menu a[aria-current] { background: var(--cor-branco-quente); color: var(--cor-tinta); font-weight: 600; }
+.ea-sistema-grupo { display: flex; flex-direction: column; gap: 2px; }
+.ea-sistema-grupo span { font: var(--texto-meta); color: var(--cor-contorno); padding: 0 10px 6px; }
+.ea-sistema-voltar { font-weight: 600 !important; }
+.ea-sistema-folha { overflow-x: auto; }
+@media (max-width: 1023px) {
+  .ea-sistema { grid-template-columns: minmax(0, 1fr); }
+  .ea-sistema-menu { position: static; height: auto; flex-direction: row; flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
+}
+
+/* Carregar: o símbolo acende peça a peça, 1200 ms, 120 ms entre peças (F4). */
+.ea-carregar { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-4); font-family: var(--letra); }
+.ea-mosaico { display: grid; grid-template-columns: 22px 22px 22px; grid-template-rows: 22px 22px; gap: 3px; }
+.ea-mosaico i { background: var(--cor-linha-forte); animation: ea-acende var(--mov-carregar) infinite; }
+.ea-mosaico i:nth-child(1) { grid-row: 1 / 3; background: var(--cor-terracota); }
+.ea-mosaico i:nth-child(2) { grid-column: 2 / 4; background: var(--cor-indigo); animation-delay: 120ms; }
+.ea-mosaico i:nth-child(3) { background: var(--cor-ocre); animation-delay: 240ms; }
+.ea-mosaico i:nth-child(4) { background: var(--cor-areia); animation-delay: 360ms; }
+.ea-mosaico i:nth-child(5) { display: none; }
+.ea-carregar-texto { font: var(--texto-meta); color: var(--cor-texto-3); }
+@keyframes ea-acende { 0%, 100% { opacity: 1; } 40% { opacity: .35; } }
+
+/* Prévia de vídeo do curso (Curso e Catálogo). */
+[data-previa-pai] { position: relative; }
+.ea-previa-fim {
+  position: absolute; right: 12px; bottom: 12px; z-index: 1;
+  padding: 8px 12px; background: var(--cor-tinta, #1A1611); color: var(--cor-papel, #FBFAF7);
+  font: 500 13px/1.3 var(--letra-texto, 'Geist', sans-serif);
+  opacity: 0; transform: translateY(6px); pointer-events: none;
+  transition: opacity var(--mov-medio, .32s) ease, transform var(--mov-medio, .32s) cubic-bezier(.2,.8,.2,1);
+}
+[data-previa-fim] > .ea-previa-fim { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .ea-previa-fim { transition: none; } }
+
+/* Entrar (aluno e equipa): o símbolo monta-se peça a peça, o núcleo respira,
+   e o formulário entra em cascata (F4: 120 ms entre peças). */
+[data-ecra="Acesso"] svg[viewBox="0 0 22 22"] rect,
+[data-ecra="AdminEntrar"] svg[viewBox="0 0 22 22"] rect {
+  transform-box: fill-box; transform-origin: center;
+  animation: ea-peca .7s cubic-bezier(.2,.8,.2,1) both;
+}
+[data-ecra] svg[viewBox="0 0 22 22"] rect:nth-child(2) { animation-delay: 120ms; }
+[data-ecra] svg[viewBox="0 0 22 22"] rect:nth-child(3) { animation-delay: 240ms; }
+[data-ecra] svg[viewBox="0 0 22 22"] rect:nth-child(4) { animation-delay: 360ms; }
+[data-ecra] svg[viewBox="0 0 22 22"] rect:nth-child(5) { animation-delay: 480ms; }
+[data-ecra="Acesso"] svg[viewBox="0 0 22 22"] rect:nth-child(6),
+[data-ecra="AdminEntrar"] svg[viewBox="0 0 22 22"] rect:nth-child(6) {
+  animation: ea-peca .7s 600ms cubic-bezier(.2,.8,.2,1) both, ea-respira 2.6s 1.4s ease-in-out infinite;
+}
+[data-ecra="Acesso"] svg[viewBox="0 0 22 22"] + div,
+[data-ecra="AdminEntrar"] svg[viewBox="0 0 22 22"] + div { animation: ea-palavra .7s 300ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ea-peca { from { opacity: 0; transform: scale(.2) rotate(-12deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes ea-respira { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .45; transform: scale(.7); } }
+@keyframes ea-palavra { from { opacity: 0; transform: translateX(-10px); clip-path: inset(0 100% 0 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+
+[data-ecra="Acesso"] form > *,
+[data-ecra="AdminEntrar"] h1, [data-ecra="AdminEntrar"] h1 ~ * { animation: ea-sobe .55s cubic-bezier(.2,.8,.2,1) both; }
+[data-ecra="Acesso"] form > :nth-child(2), [data-ecra="AdminEntrar"] h1 ~ :nth-child(3) { animation-delay: 80ms; }
+[data-ecra="Acesso"] form > :nth-child(3), [data-ecra="AdminEntrar"] h1 ~ :nth-child(4) { animation-delay: 160ms; }
+[data-ecra="Acesso"] form > :nth-child(4), [data-ecra="AdminEntrar"] h1 ~ :nth-child(5) { animation-delay: 240ms; }
+[data-ecra="Acesso"] form > :nth-child(5), [data-ecra="AdminEntrar"] h1 ~ :nth-child(6) { animation-delay: 320ms; }
+[data-ecra="Acesso"] form > :nth-child(n+6) { animation-delay: 400ms; }
+@keyframes ea-sobe { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Telemóvel: o login cabe todo no ecrã visível do Safari (≈ 660 px). */
+@media (max-height: 760px) {
+  .ea-compacto[data-ecra="Acesso"] form { gap: 8px !important; }
+  .ea-compacto[data-ecra="Acesso"] div:has(> form) { padding-top: 12px !important; padding-bottom: 16px !important; }
+  .ea-compacto[data-ecra="Acesso"] form h1 { font-size: 30px !important; }
+}
+
+/* Ligação discreta para a entrada da equipa (administração). */
+.ea-equipa {
+  position: absolute; z-index: 2; top: 52px; right: 20px;
+  min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px;
+  font: 500 12px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--cor-texto-2); text-decoration: none;
+  animation: ea-sobe .55s 500ms cubic-bezier(.2,.8,.2,1) both;
+}
+.ea-equipa:hover { color: var(--cor-terracota); }
+.ea-largo .ea-equipa { top: auto; bottom: 16px; right: 32px; }
+#academia[data-ecra="Acesso"] { position: relative; }
+
+/* Computador: a entrada cabe numa janela baixa (portátil 1366×768 ≈ 650 px úteis). */
+@media (max-height: 820px) {
+  .ea-largo[data-ecra="Acesso"] div[style*="padding: 48px 96px"] { padding-top: 24px !important; padding-bottom: 24px !important; }
+  .ea-largo[data-ecra="Acesso"] form { gap: 10px !important; }
+}
+@media (max-height: 700px) {
+  .ea-largo[data-ecra="Acesso"] form { gap: 6px !important; }
+  .ea-largo[data-ecra="Acesso"] form h1 { font-size: 44px !important; }
+}
+
+/* Painel do símbolo (entrar, computador): as peças estão desenhadas para 940 px
+   de altura; com a página à altura da janela, o desenho fica a 940 px e centrado. */
+.ea-largo[data-ecra="Acesso"] [data-anima][aria-hidden="true"] {
+  inset: auto 0 auto 0 !important; top: 50% !important; height: 940px; transform: translateY(-50%);
+}
+@media (max-height: 760px) {
+  .ea-largo[data-ecra="Acesso"] [data-anima][aria-hidden="true"] { transform: translateY(-50%) scale(.78); }
+}
+
+/* Controlos da prévia no topo do curso. */
+.ea-prev-ctl {
+  position: absolute; left: 12px; bottom: 12px; z-index: 2;
+  display: flex; align-items: center; gap: 2px; padding: 4px;
+  background: rgba(26, 22, 17, .78); color: var(--cor-branco-quente, #FBFAF7);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  animation: ea-sobe .45s .3s cubic-bezier(.2,.8,.2,1) both;
+}
+.ea-prev-ctl button {
+  width: 44px; height: 44px; border: 0; padding: 0; background: transparent; color: inherit;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: background var(--mov-rapido, .16s) ease;
+}
+.ea-prev-ctl button:hover { background: rgba(251, 250, 247, .14); }
+.ea-prev-ctl button:focus-visible { outline-color: var(--cor-branco-quente, #FBFAF7); outline-offset: -3px; }
+.ea-prev-ctl svg { display: block; }
+.ea-prev-linha { width: 72px; height: 3px; margin: 0 10px 0 8px; background: rgba(251, 250, 247, .28); overflow: hidden; }
+.ea-prev-linha i { display: block; height: 100%; background: var(--cor-ocre, #C98F26); transform-origin: left; transform: scaleX(0); transition: transform .25s linear; }
+@media (max-width: 480px) { .ea-prev-linha { display: none; } .ea-previa-fim { bottom: 68px; } }

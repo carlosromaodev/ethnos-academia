@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interruptor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<button type="button" role="switch" aria-checked="{{ ligado }}" disabled="{{ parado }}" onClick="{{ mudar }}" onFocus="{{ focou }}" onBlur="{{ desfocou }}" style="width:100%;min-height:44px;border:0;padding:0;margin:0;background:transparent;display:flex;align-items:center;justify-content:space-between;gap:16px;font-family:'Geist',sans-serif;font-size:15px;text-align:left;color:#1A1611;opacity:{{ opac }};outline:{{ foco }};outline-offset:2px;cursor:pointer"><span>{{ rotulo }}</span><span style="width:44px;height:26px;flex:none;padding:3px;background:{{ fundo }};box-shadow:{{ aro }};box-sizing:border-box;display:block"><span style="display:block;width:20px;height:20px;background:{{ pega }};transform:translateX({{ x }}px);transition:transform .2s cubic-bezier(.2,.8,.2,1)"></span></span></button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rotulo": {"editor": "text", "default": "Notificações por e-mail"}, "ligado": {"editor": "boolean", "default": true}, "estado": {"editor": "enum", "options": ["", "foco", "indisponivel"], "default": ""}, "onMudar": {"editor": null, "default": null}, "$preview": {"width": 320, "height": 44}}'>
+class Component extends DCLogic {
+  state = { v: null, foco: false };
+  mudar = () => { const v = !(this.props.onMudar ? !!this.props.ligado : this.state.v ?? !!this.props.ligado); this.setState({ v }); if (this.props.onMudar) this.props.onMudar(v); };
+  focou = e => { if (e.currentTarget.matches(':focus-visible')) this.setState({ foco: true }); };
+  desfocou = () => this.setState({ foco: false });
+  renderVals() {
+    const p = this.props, v = p.onMudar ? !!p.ligado : this.state.v ?? !!p.ligado, parado = p.estado === 'indisponivel';
+    return { rotulo: p.rotulo ?? 'Notificações por e-mail', ligado: v, parado, opac: parado ? .45 : 1, x: v ? 18 : 0, fundo: v ? '#1A1611' : '#FFFFFF', pega: v ? '#FBFAF7' : '#6B6255', aro: v ? 'none' : 'inset 0 0 0 1.5px #6B6255', foco: this.state.foco || p.estado === 'foco' ? '2px solid #1A1611' : 'none', mudar: this.mudar, focou: this.focou, desfocou: this.desfocou };
+  }
+}
+</script>
+</body>
+</html>

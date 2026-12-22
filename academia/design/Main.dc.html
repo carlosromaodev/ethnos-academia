@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · desktop · protótipo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F1EC}
+*{box-sizing:border-box}
+a{color:#1A1611}a:hover{color:#8E2D1E}
+</style>
+</helmet>
+<dc-import name="AcessoDesktop" fluxo="entrar" estado="" hint-size="100%,940px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 940}}'>
+class Component extends DCLogic {
+  renderVals() { return { sim: true }; }
+}
+</script>
+</body>
+</html>

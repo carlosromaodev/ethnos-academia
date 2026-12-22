@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logótipo ETHNOS</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display:inline-flex;flex-direction:{{ dir }};align-items:center;gap:{{ gap }}px;line-height:1">
+ <sc-if value="{{ showSym }}" hint-placeholder-val="{{ true }}">
+  <svg width="{{ s }}" height="{{ s }}" viewBox="0 0 22 22" aria-hidden="true" style="display:block;flex:none">
+   <rect x="{{ r0.x }}" y="{{ r0.y }}" width="{{ r0.w }}" height="{{ r0.h }}" fill="{{ r0.f }}" stroke="{{ r0.st }}" stroke-width="{{ r0.sw }}"></rect>
+   <rect x="{{ r1.x }}" y="{{ r1.y }}" width="{{ r1.w }}" height="{{ r1.h }}" fill="{{ r1.f }}" stroke="{{ r1.st }}" stroke-width="{{ r1.sw }}"></rect>
+   <rect x="{{ r2.x }}" y="{{ r2.y }}" width="{{ r2.w }}" height="{{ r2.h }}" fill="{{ r2.f }}" stroke="{{ r2.st }}" stroke-width="{{ r2.sw }}"></rect>
+   <rect x="{{ r3.x }}" y="{{ r3.y }}" width="{{ r3.w }}" height="{{ r3.h }}" fill="{{ r3.f }}" stroke="{{ r3.st }}" stroke-width="{{ r3.sw }}"></rect>
+   <rect x="{{ r4.x }}" y="{{ r4.y }}" width="{{ r4.w }}" height="{{ r4.h }}" fill="{{ r4.f }}" stroke="{{ r4.st }}" stroke-width="{{ r4.sw }}"></rect>
+   <rect x="18" y="18" width="{{ core }}" height="{{ core }}" fill="{{ coreF }}"></rect>
+  </svg>
+ </sc-if>
+ <sc-if value="{{ showWord }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:{{ wdir }};align-items:{{ walign }};justify-content:space-between;gap:{{ wgap }}px;height:{{ wh }}">
+   <span style="font-family:'Geist',sans-serif;font-weight:600;font-size:{{ ws }}px;letter-spacing:-.055em;line-height:.74;color:{{ ink }};padding-top:{{ wpad }}px">ethnos</span>
+   <sc-if value="{{ showAngola }}" hint-placeholder-val="{{ true }}"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:{{ as }}px;letter-spacing:.42em;color:{{ ink }};line-height:1">ANGOLA</span></sc-if>
+   <sc-if value="{{ showSub }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-weight:{{ subW }};font-size:{{ ss }}px;letter-spacing:{{ subLs }};color:{{ subC }};line-height:1;white-space:nowrap">{{ sub }}</span></sc-if>
+  </div>
+ </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":420,"height":160},"layout":{"editor":"enum","options":["horizontal","stacked","symbol","wordmark"],"default":"horizontal","tsType":"string"},"tone":{"editor":"enum","options":["positive","negative","onColor","units"],"default":"positive","tsType":"string"},"unit":{"editor":"enum","options":["none","academia","research","consulting","audiovisual","projetos"],"default":"none","tsType":"string"},"variant":{"editor":"enum","options":["a","b"],"default":"a","tsType":"string"},"size":{"editor":"int","default":48,"min":12,"max":240,"tsType":"number"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = { red: '#8E2D1E', ind: '#233E62', och: '#C98F26', ink: '#1A1611', sand: '#EADCC3', cream: '#FBFAF7' };
+    const p = this.props;
+    const layout = p.layout ?? 'horizontal', tone = p.tone ?? 'positive', unit = p.unit ?? 'none', s = p.size ?? 48, v = p.variant ?? 'a';
+    const dark = tone === 'negative' || tone === 'onColor';
+    const ink = dark ? C.cream : C.ink;
+    const G = [[0, 0, 8, 22], [9, 0, 13, 8], [9, 9, 6, 13], [16, 9, 6, 6], [16, 16, 6, 6]];
+    const pc = G.map(() => ({ f: ink, st: 'none', sw: 0 }));
+    if (tone === 'units') { [C.red, C.ind, C.och, C.ink, C.sand].forEach((c, i) => pc[i].f = c); pc[4].st = C.ink; pc[4].sw = 0.9; }
+    const units = { academia: [0, C.red, 'academia'], research: [1, C.ind, 'research'], consulting: [2, C.och, 'consulting'], audiovisual: [3, C.ink, 'audiovisual'], projetos: [4, C.sand, 'cultural projects'] };
+    const u = units[unit];
+    let sub = '', subC = ink, core = 0, coreF = 'none';
+    if (u) {
+      let col = u[1];
+      if (tone === 'onColor' || (dark && unit === 'audiovisual')) col = C.cream;
+      if (p.accent) col = p.accent;
+      pc.forEach(x => {
+        if (v === 'b') { x.f = 'none'; x.st = dark ? 'rgba(251,250,247,.5)' : (p.accent ? 'rgba(26,22,17,.5)' : '#A89B86'); x.sw = 0.45; }
+        else { x.f = dark ? 'rgba(251,250,247,.2)' : C.sand; x.st = 'none'; x.sw = 0; }
+      });
+      const a = pc[u[0]]; a.f = col; a.st = 'none'; a.sw = 0;
+      if (unit === 'projetos') {
+        a.f = C.sand; a.st = dark ? C.cream : C.ink; a.sw = v === 'b' ? 1.2 : (dark ? 0 : 0.9);
+        if (v === 'b') { core = 2; coreF = C.ink; }
+      }
+      sub = v === 'b' ? u[2].toUpperCase() : u[2];
+      subC = dark ? C.cream : (unit === 'audiovisual' || unit === 'projetos' ? C.ink : unit === 'consulting' ? (p.accent ? C.ink : '#8A5E12') : u[1]);
+    }
+    const R = G.map((g, i) => { const h = pc[i].sw / 2; return { x: g[0] + h, y: g[1] + h, w: g[2] - 2 * h, h: g[3] - 2 * h, f: pc[i].f, st: pc[i].st, sw: pc[i].sw }; });
+    const stacked = layout === 'stacked';
+    const ws = Math.round(s * (stacked ? 0.62 : 0.74));
+    const asz = Math.max(7, Math.round(s * 0.125));
+    const inline = u && v === 'a';
+    return {
+      s, r0: R[0], r1: R[1], r2: R[2], r3: R[3], r4: R[4], core, coreF,
+      showSym: layout !== 'wordmark', showWord: layout !== 'symbol',
+      dir: stacked ? 'column' : 'row', gap: Math.round(s * (stacked ? 0.28 : 0.32)),
+      wdir: inline ? 'row' : 'column', walign: inline ? 'baseline' : (stacked ? 'center' : 'flex-start'),
+      wgap: inline ? Math.round(s * 0.16) : Math.round(s * 0.14),
+      wh: inline || stacked || layout === 'wordmark' ? 'auto' : s + 'px',
+      wpad: inline ? 0 : Math.round(s * 0.04),
+      ws, as: asz, ss: inline ? Math.round(ws * 0.5) : Math.max(9, Math.round(s * 0.15)),
+      subW: inline ? 400 : 500, subLs: inline ? '-.01em' : '.3em',
+      ink, showAngola: !u, showSub: !!u, sub, subC
+    };
+  }
+}
+</script>
+</body>
+</html>

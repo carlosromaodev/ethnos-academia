@@ -62,8 +62,8 @@ function Header({ mobile, inset, height, safe, progress, go }) {
         </Pressable>
         <View style={[styles.headerNav, { gap: mobile ? 5 : 22 }]} accessibilityRole="navigation">
           {!mobile && nav.map(([label, id]) => <Action key={id} href={'#' + id} onPress={go(id)} tone="text" compact>{label}</Action>)}
-          <Action href={academy(mobile ? 'catalogo' : 'entrar')} tone="red" compact icon="graduation" hitSlop={mobile ? { top: 5, bottom: 5 } : undefined}
-            style={mobile ? { height: 35, minHeight: 35, paddingVertical: 0 } : undefined} badge={!mobile ? 'Entrar' : undefined}>Academia</Action>
+          <Action href={academy('inicio')} tone="red" compact icon="graduation" hitSlop={mobile ? { top: 5, bottom: 5 } : undefined}
+            style={mobile ? { height: 35, minHeight: 35, paddingVertical: 0 } : undefined}>Academia</Action>
           {mobile && <Pressable ref={trigger} accessibilityRole="button" accessibilityLabel={menu ? 'Fechar menu' : 'Abrir menu'}
             accessibilityState={{ expanded: menu }} onPress={() => setMenu(value => !value)} style={styles.menuButton}>
             {menu ? <Icon name="close" /> : [colors.red, colors.blue, colors.gold].map((color, i) =>
@@ -120,7 +120,7 @@ function Home() {
   const headerHeight = mobile ? 56 : 64;
   const inset = mobile ? Math.max(17, safe.left, safe.right) : Math.max(28, Math.min(48, width * .04));
   const viewport = height - headerHeight - safe.top;
-  const heroHeight = Math.max(mobile ? 530 : 542, viewport);
+  const heroHeight = Math.max(mobile ? 506 : 542, viewport);
   const unitsHeight = Math.max(mobile ? 540 : 510, viewport);
   const manifestoHeight = reduced ? (mobile ? 305 : 380) : Math.max(370, Math.min(viewport, 830));
   const heroDistance = reduced ? 0 : heroHeight * (mobile ? 2.02 : 2.2);
@@ -193,7 +193,7 @@ function Home() {
     activeRef.current = index;
     setActive(index);
     const now = Date.now();
-    if (mobile && feedback && now - lastFeedback.current >= 110) {
+    if (!web && mobile && feedback && now - lastFeedback.current >= 110) {
       lastFeedback.current = now;
       unitFeedback();
     }
@@ -253,7 +253,7 @@ function Home() {
     <View ref={rootRef} dataSet={{ motionEnabled: reduced ? 'no' : 'yes', mobile: mobile ? 'yes' : 'no' }} style={styles.root}>
       {!web && <StatusBar barStyle="dark-content" />}
       <Header {...layout} height={headerHeight} safe={safe.top} progress={pageProgress} go={go} />
-      <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} removeClippedSubviews={false}
+      <ScrollView ref={scrollRef} dataSet={{ ethnosScroll: 'home' }} onScroll={onScroll} scrollEventThrottle={16} removeClippedSubviews={false}
         style={styles.scroll} onContentSizeChange={(_, nextHeight) => { setPageHeight(nextHeight); }}
         contentContainerStyle={{ paddingBottom: safe.bottom }} keyboardShouldPersistTaps="handled">
         <Scene id="inicio" scroll={scroll} start={0} height={heroHeight} distance={heroDistance}>

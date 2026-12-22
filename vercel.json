@@ -6,10 +6,52 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/legacy",
+      "destination": "/academia.html",
+      "permanent": true
+    },
+    {
+      "source": "/legacy/:path*",
+      "destination": "/academia.html",
+      "permanent": true
+    },
+    {
+      "source": "/portal.html",
+      "destination": "/academia.html",
+      "permanent": true
+    },
+    {
+      "source": "/academia",
+      "destination": "/academia.html",
+      "permanent": false
+    },
+    {
+      "source": "/academia/index.html",
+      "destination": "/academia.html",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/v1/:path*",
+      "destination": "https://api-189-11-182-209.sslip.io/api/v1/:path*"
     }
   ]
 }

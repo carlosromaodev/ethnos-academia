@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linha para copiar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:64px;padding:8px 8px 8px 16px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E5DDD0;display:flex;align-items:center;gap:12px;font-family:'Geist',sans-serif;color:#1A1611;box-sizing:border-box"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.3;color:#6B6255">{{ rotulo }}</span><span style="font-size:{{ letra }}px;font-weight:500;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:all">{{ valor }}</span></span><button type="button" onClick="{{ copiar }}" aria-label="{{ nomeA }}" style="height:44px;padding:0 12px;border:0;background:{{ fundo }};color:{{ cor }};font-family:'Geist',sans-serif;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;transition:background-color .2s"><sc-if value="{{ feito }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{ porFazer }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><rect x="8" y="8" width="13" height="13"></rect><path d="M4 16H3V3h13v1"></path></svg></sc-if><span aria-live="polite">{{ texto }}</span></button></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rotulo": {"editor": "text", "default": "IBAN"}, "valor": {"editor": "text", "default": "AO06 0040 0000 1234 5678 1012 3"}, "copia": {"editor": null, "default": null}, "letra": {"editor": "int", "default": 16, "min": 14, "max": 28}, "estado": {"editor": "enum", "options": ["", "feito", "falhou"], "default": ""}, "$preview": {"width": 420, "height": 64}}'>
+class Component extends DCLogic {
+  state = { e: '' };
+  componentWillUnmount() { clearTimeout(this.t); }
+  copiar = async () => {
+    let e = 'feito'; try { await navigator.clipboard.writeText(String(this.props.copia || this.props.valor || '')); } catch (x) { e = 'falhou'; }
+    this.setState({ e }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ e: '' }), 2200);
+  };
+  renderVals() {
+    const p = this.props, e = this.state.e || p.estado || '', ok = e === 'feito';
+    return { rotulo: p.rotulo ?? 'IBAN', valor: p.valor ?? '', letra: Number(p.letra ?? 16), copiar: this.copiar, feito: ok, porFazer: !ok, fundo: ok ? '#E8F2EC' : '#F4F1EC', cor: ok ? '#17613A' : '#1A1611', texto: ok ? 'Copiado' : e === 'falhou' ? 'Copie à mão' : 'Copiar', nomeA: (ok ? 'Copiado: ' : 'Copiar ') + (p.rotulo ?? 'IBAN') };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiqueta de estado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<span style="height:26px;padding:0 9px;display:inline-flex;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;white-space:nowrap;background:{{ fundo }};color:{{ texto }}">{{ rotulo }}</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rotulo": {"editor": "text", "default": "Rascunho"}, "tom": {"editor": "enum", "options": ["neutro", "aviso", "info", "sucesso", "erro"], "default": "neutro"}, "$preview": {"width": 160, "height": 26}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const t = { neutro: ['#EFE9DF', '#3A332A'], aviso: ['#F6EBD6', '#6E4B0C'], info: ['#E4E9F0', '#233E62'], sucesso: ['#E8F2EC', '#17613A'], erro: ['#F3E6E1', '#8E2D1E'] }[this.props.tom ?? 'neutro'];
+    return { rotulo: this.props.rotulo ?? 'Rascunho', fundo: t[0], texto: t[1] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campo de texto longo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<label style="display:flex;flex-direction:column;gap:6px;width:100%;font-family:'Geist',sans-serif;color:#1A1611"><span style="display:flex;justify-content:space-between;gap:12px;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.3;color:#6B6255"><span>{{ rotulo }}</span><span>{{ conta }}</span></span><textarea ref="{{ entrada }}" name="{{ nome }}" value="{{ valor }}" placeholder="{{ exemplo }}" readOnly="{{ leitura }}" aria-invalid="{{ mau }}" aria-describedby="{{ idMsg }}" onChange="{{ mudar }}" onFocus="{{ focou }}" onBlur="{{ desfocou }}" style="width:100%;height:{{ alto }}px;border:0;outline:0;margin:0;padding:14px 16px;background:{{ fundo }};box-shadow:{{ aro }};font-family:'Geist',sans-serif;font-size:16px;line-height:1.5;color:#1A1611;border-radius:0;resize:vertical;box-sizing:border-box;transition:box-shadow .16s"></textarea><span id="{{ idMsg }}" aria-live="polite" style="min-height:17px;display:flex;gap:6px;font-size:13px;line-height:1.35;color:{{ corMsg }}"><sc-if value="{{ mau }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none;margin-top:1px"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"></path><path d="M12 7v6M12 16.5v.5"></path></svg></sc-if>{{ mensagem }}</span></label>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rotulo": {"editor": "text", "default": "Texto"}, "valor": {"editor": "text", "default": ""}, "exemplo": {"editor": "text", "default": "Escreva aqui"}, "mensagem": {"editor": "text", "default": ""}, "conta": {"editor": "text", "default": ""}, "alto": {"editor": "int", "default": 120, "min": 60, "max": 500}, "estado": {"editor": "enum", "options": ["", "foco", "invalido", "leitura"], "default": ""}, "onMudar": {"editor": null, "default": null}, "$preview": {"width": 480, "height": 190}}'>
+class Component extends DCLogic {
+  state = { local: null, foco: false };
+  uid = 'txt-' + Math.random().toString(36).slice(2, 8);
+  entrada = el => { this.en = el; };
+  mudar = e => { this.setState({ local: e.target.value }); if (this.props.onMudar) this.props.onMudar(e.target.value); };
+  focou = () => this.setState({ foco: true });
+  desfocou = () => this.setState({ foco: false });
+  componentDidUpdate(a) { if (this.props.focar && a.focar !== this.props.focar && this.en) this.en.focus(); }
+  renderVals() {
+    const p = this.props, mau = p.estado === 'invalido', l = p.estado === 'leitura', valor = p.onMudar ? (p.valor ?? '') : (this.state.local ?? p.valor ?? '');
+    return { rotulo: p.rotulo ?? 'Texto', nome: p.nome ?? 'texto', valor, exemplo: p.exemplo ?? '', conta: p.conta ?? '', leitura: l, mau, alto: Number(p.alto ?? 120), fundo: l ? '#EFE9DF' : '#FFFFFF', aro: mau ? 'inset 0 0 0 2px #8E2D1E' : this.state.foco || p.estado === 'foco' ? 'inset 0 0 0 2px #1A1611' : l ? 'none' : 'inset 0 0 0 1px #B5AB9C', mensagem: p.mensagem ?? '', corMsg: mau ? '#8E2D1E' : '#6B6255', idMsg: this.uid, entrada: this.entrada, mudar: this.mudar, focou: this.focou, desfocou: this.desfocou };
+  }
+}
+</script>
+</body>
+</html>

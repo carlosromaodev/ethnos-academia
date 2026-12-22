@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moldura de acesso · telemóvel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div ref="{{ raiz }}" style="position:relative;min-height:844px;width:100%;overflow:hidden;display:flex;flex-direction:column;background:#F4F1EC;font-family:'Geist',sans-serif;color:#1A1611;box-sizing:border-box"><span aria-hidden="true" style="position:absolute;width:340px;height:340px;left:-120px;top:40px;background:radial-gradient(circle,rgba(142,45,30,.36),rgba(142,45,30,0) 65%);filter:blur(36px);pointer-events:none"></span><span aria-hidden="true" style="position:absolute;width:300px;height:300px;right:-130px;top:320px;background:radial-gradient(circle,rgba(35,62,98,.3),rgba(35,62,98,0) 65%);filter:blur(36px);pointer-events:none"></span><span aria-hidden="true" style="position:absolute;width:280px;height:280px;left:20px;bottom:-120px;background:radial-gradient(circle,rgba(201,143,38,.36),rgba(201,143,38,0) 65%);filter:blur(36px);pointer-events:none"></span>
+<div style="position:relative;z-index:1;padding:52px 20px 0;display:flex;align-items:center;justify-content:space-between"><a href="{{ hrefVoltar }}" aria-label="Voltar" style="width:44px;height:44px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E5DDD0;color:#1A1611;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M15 5l-7 7 7 7"></path></svg></a><dc-import name="EthnosLogo" unit="academia" variant="b" size="30" hint-size="150px,30px"></dc-import><span style="width:44px"></span></div>
+<div style="position:relative;z-index:1;padding:28px 20px 34px;flex:1"><sc-if value="{{ ent }}" hint-placeholder-val="{{ false }}"><dc-import name="FormEntrar" compacto="{{ sim }}" estado="{{ estado }}" quieto="{{ quieto }}" on-sucesso="{{ sucesso }}" href-recuperar="{{ hrefRecuperar }}" href-criar="{{ hrefCriar }}" hint-size="100%,600px"></dc-import></sc-if><sc-if value="{{ rec }}" hint-placeholder-val="{{ false }}"><dc-import name="FormRecuperar" compacto="{{ sim }}" estado="{{ estado }}" quieto="{{ quieto }}" href-entrar="{{ hrefEntrar }}" hint-size="100%,560px"></dc-import></sc-if></div><sc-if value="{{ coberto }}" hint-placeholder-val="{{ false }}"><div ref="{{ capa }}" role="status" style="position:absolute;inset:0;z-index:40;background:#8E2D1E;color:#FBFAF7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px;text-align:center"><div style="width:96px;height:96px"><dc-import name="Mosaico" tamanho="96" modo="{{ modoCapa }}" tom="claro" hint-size="96px,96px"></dc-import></div><span style="display:flex;flex-direction:column;gap:10px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#F0D9D3">SESSÃO INICIADA</span><span style="font-size:34px;font-weight:500;letter-spacing:-.05em;line-height:1">Olá, <span style="font-family:'Newsreader',serif;font-style:italic;font-weight:400">Ana.</span></span></span><a ref="{{ ir }}" href="{{ hrefPainel }}" aria-label="A abrir a Academia" style="width:220px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#F0D9D3;text-decoration:none"><span aria-hidden="true" style="display:flex;gap:4px;width:100%;height:6px"><span style="flex:1;position:relative;overflow:hidden;background:rgba(251,250,247,.2)"><span data-enche="1" style="position:absolute;inset:0;background:#FBFAF7;transform-origin:left;transform:scaleX({{ p.a }})"></span></span><span style="flex:1;position:relative;overflow:hidden;background:rgba(251,250,247,.2)"><span data-enche="1" style="position:absolute;inset:0;background:#233E62;transform-origin:left;transform:scaleX({{ p.b }})"></span></span><span style="flex:1;position:relative;overflow:hidden;background:rgba(251,250,247,.2)"><span data-enche="1" style="position:absolute;inset:0;background:#C98F26;transform-origin:left;transform:scaleX({{ p.c }})"></span></span><span style="flex:1;position:relative;overflow:hidden;background:rgba(251,250,247,.2)"><span data-enche="1" style="position:absolute;inset:0;background:#1A1611;transform-origin:left;transform:scaleX({{ p.d }})"></span></span><span style="flex:1;position:relative;overflow:hidden;background:rgba(251,250,247,.2)"><span data-enche="1" style="position:absolute;inset:0;background:#EADCC3;transform-origin:left;transform:scaleX({{ p.e }})"></span></span></span><span style="font-family:'IBM Plex Mono',monospace;font-size:12px">A ABRIR A ACADEMIA</span></a></div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"fluxo": {"editor": "enum", "options": ["entrar", "recuperar"], "default": "entrar"}, "estado": {"editor": "enum", "options": ["", "bloqueio", "campos", "codigo", "codigo-errado", "codigo-expirado", "codigo-reenviado", "contacto", "contacto-enviar", "contacto-invalido", "credenciais", "foco", "google-abrir", "google-falha", "nova", "nova-curta", "nova-diferente", "nova-guardar", "preenchido", "processar", "pronto", "rede", "repouso", "servidor", "sessao", "sucesso"], "default": ""}, "quieto": {"editor": "boolean", "default": false}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  state = { coberto: false };
+  capa = el => {
+    if (!el || this.feita) return; this.feita = true;
+    if (this.props.quieto || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = this.origem, c = el.getBoundingClientRect(), de = r ? `inset(${r.top - c.top}px ${c.right - r.right}px ${c.bottom - r.bottom}px ${r.left - c.left}px)` : 'inset(48% 30% 46% 30%)';
+    el.animate([{ clipPath: de }, { clipPath: 'inset(0px 0px 0px 0px)' }], { duration: 560, easing: 'cubic-bezier(.7,0,.2,1)' });
+    [...el.children].forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 380 + i * 90, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  };
+  raiz = el => { this.el = el; };
+  ir = el => {
+    if (!el || this.foi) return; this.foi = true;
+    if (this.props.quieto) {
+      const mq = matchMedia('(prefers-reduced-motion: reduce)');
+      const liga = () => { (this.laco || []).forEach(a => a.cancel()); this.laco = mq.matches ? [] : [...el.querySelectorAll('[data-enche]')].map((x, i) => { const s = i * 0.15; return x.animate([{ transform: 'scaleX(0)', offset: 0 }, { transform: 'scaleX(0)', offset: s }, { transform: 'scaleX(1)', offset: s + 0.13 }, { transform: 'scaleX(1)', offset: 0.88 }, { transform: 'scaleX(0)', offset: 0.98 }, { transform: 'scaleX(0)', offset: 1 }], { duration: 3000, iterations: Infinity, easing: 'cubic-bezier(.7,0,.2,1)' }); }); };
+      liga(); mq.addEventListener('change', liga); return;
+    }
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calmo) el.querySelectorAll('[data-enche]').forEach((x, i) => x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 380, delay: 900 + i * 380, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'backwards' }));
+    this.tIr = setTimeout(() => el.click(), calmo ? 1600 : 900 + 5 * 380 + 250);
+  };
+  componentWillUnmount() { clearTimeout(this.tIr); }
+  sucesso = () => { const b = this.el && this.el.querySelector('button[type="submit"]'); this.origem = b && b.getBoundingClientRect(); this.setState({ coberto: true }); };
+  renderVals() {
+    const p = this.props, rec = p.fluxo === 'recuperar';
+    return { ir: this.ir, p: p.quieto ? { a: 1, b: 1, c: 1, d: 0, e: 0 } : { a: 1, b: 1, c: 1, d: 1, e: 1 }, raiz: this.raiz, capa: this.capa, sucesso: this.sucesso, estado: p.estado === 'sucesso' ? 'preenchido' : p.estado ?? '', rec, ent: !rec, vivo: !p.quieto, quieto: !!p.quieto, sim: true, coberto: this.state.coberto || p.estado === 'sucesso', modoCapa: p.quieto ? 'parado' : 'montar',
+      hrefVoltar: rec ? 'Entrar-telemovel.dc.html' : 'M10-Boas-vindas.dc.html', hrefPainel: 'Painel-telemovel.dc.html', hrefRecuperar: 'Recuperar-telemovel.dc.html', hrefEntrar: 'Entrar-telemovel.dc.html', hrefCriar: 'Criar-conta-telemovel.dc.html' };
+  }
+}
+</script>
+</body>
+</html>

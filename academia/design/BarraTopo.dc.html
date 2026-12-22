@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barra de topo · aluno</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="height:68px;border-bottom:1px solid #E5DDD0;display:flex;align-items:center;gap:12px;padding:0 32px;background:#F4F1EC;box-sizing:border-box;font-family:'Geist',sans-serif;color:#1A1611"><sc-if value="{{ temP }}" hint-placeholder-val="{{ false }}"><a href="Pesquisa-desktop.dc.html" style="width:420px;max-width:100%;height:44px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E5DDD0;display:flex;align-items:center;gap:10px;padding:0 12px;color:#6B6255;box-sizing:border-box;font-size:14px;text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-5-5"></path></svg>{{ exemplo }}</a></sc-if><span style="flex:1"></span><sc-if value="{{ aovivo }}" hint-placeholder-val="{{ false }}"><a href="SalaAula-desktop.dc.html" style="height:44px;padding:0 12px;box-shadow:inset 0 0 0 1px #E5DDD0;display:flex;align-items:center;gap:8px;font-size:13px;background:#FFFFFF;color:#1A1611;text-decoration:none"><span style="width:8px;height:8px;background:#8E2D1E"></span>Aula ao vivo às 18:00</a></sc-if><a href="Avisos-desktop.dc.html" aria-label="Avisos, 2 por ler" style="width:44px;height:44px;box-shadow:inset 0 0 0 1px #E5DDD0;background:#FFFFFF;color:#1A1611;display:flex;align-items:center;justify-content:center;position:relative"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg><span style="position:absolute;right:10px;top:10px;width:7px;height:7px;background:#8E2D1E"></span></a></header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"aovivo": {"editor": "boolean", "default": true}, "pesquisa": {"editor": "boolean", "default": true}, "exemplo": {"editor": "text", "default": "Pesquisar cursos e aulas"}, "$preview": {"width": 1200, "height": 68}}'>
+class Component extends DCLogic {
+  renderVals() { return { temP: this.props.pesquisa ?? true, aovivo: !!this.props.aovivo, exemplo: this.props.exemplo ?? 'Pesquisar cursos e aulas' }; }
+}
+</script>
+</body>
+</html>

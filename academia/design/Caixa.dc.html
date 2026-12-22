@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caixa de selecção</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Newsreader:ital,wght@1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<label style="min-height:44px;display:flex;align-items:center;gap:12px;font-family:'Geist',sans-serif;font-size:14px;line-height:1.4;color:#1A1611;cursor:pointer;opacity:{{ opac }}"><span style="position:relative;width:20px;height:20px;flex:none;background:{{ fundo }};box-shadow:{{ aro }};outline:{{ foco }};outline-offset:2px;color:#FBFAF7;display:flex;align-items:center;justify-content:center"><input type="checkbox" checked="{{ ligado }}" disabled="{{ parado }}" onChange="{{ mudar }}" onFocus="{{ focou }}" onBlur="{{ desfocou }}" style="position:absolute;inset:-12px;width:44px;height:44px;margin:0;opacity:0;cursor:pointer"><sc-if value="{{ ligado }}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:block;flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span><span>{{ rotulo }}</span></label>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rotulo": {"editor": "text", "default": "Manter sessão iniciada"}, "ligado": {"editor": "boolean", "default": true}, "estado": {"editor": "enum", "options": ["", "foco", "invalido", "indisponivel"], "default": ""}, "onMudar": {"editor": null, "default": null}, "$preview": {"width": 300, "height": 44}}'>
+class Component extends DCLogic {
+  state = { v: null, foco: false };
+  mudar = e => { this.setState({ v: e.target.checked }); if (this.props.onMudar) this.props.onMudar(e.target.checked); };
+  focou = () => this.setState({ foco: true });
+  desfocou = () => this.setState({ foco: false });
+  renderVals() {
+    const p = this.props, v = p.onMudar ? !!p.ligado : this.state.v ?? !!p.ligado, parado = p.estado === 'indisponivel', erro = p.estado === 'invalido';
+    return { rotulo: p.rotulo ?? 'Manter sessão iniciada', ligado: v, parado, opac: parado ? .45 : 1, fundo: v ? '#1A1611' : '#FFFFFF', aro: v ? 'none' : erro ? 'inset 0 0 0 2px #8E2D1E' : 'inset 0 0 0 1.5px #6B6255', foco: this.state.foco || p.estado === 'foco' ? '2px solid #1A1611' : 'none', mudar: this.mudar, focou: this.focou, desfocou: this.desfocou };
+  }
+}
+</script>
+</body>
+</html>

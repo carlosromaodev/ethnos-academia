@@ -1,0 +1,67 @@
+/*
+ * ETHNOS Academia · tokens
+ * Fonte: folha «H1 · Tokens» do Design system (Claude Design).
+ * No código usa-se o nome, nunca o valor. Cantos sempre a 0.
+ */
+:root {
+  /* Cor */
+  --cor-terracota: #8E2D1E;          /* Acção principal, ligação, erro, marca */
+  --cor-terracota-premida: #7A2617;  /* Botão principal carregado */
+  --cor-indigo: #233E62;             /* Informação, barras de progresso */
+  --cor-ocre: #C98F26;               /* Superfície ou marca. Nunca texto sobre claro */
+  --cor-tinta: #1A1611;              /* Texto, menu, botão escuro, foco */
+  --cor-tinta-2: #3A332A;            /* Linha sobre tinta, etiqueta neutra */
+  --cor-areia: #EADCC3;              /* Superfície de destaque */
+  --cor-papel: #F4F1EC;              /* Fundo de todos os ecrãs */
+  --cor-branco-quente: #FBFAF7;      /* Folhas, texto sobre cor */
+  --cor-branco: #FFFFFF;             /* Cartões e campos */
+  --cor-linha: #E5DDD0;              /* Divisória dentro de cartão */
+  --cor-linha-forte: #CDBFAA;        /* Divisória sobre papel, passo por fazer */
+  --cor-contorno: #B5AB9C;           /* Limite de campo */
+  --cor-texto-2: #5A5145;            /* Texto secundário */
+  --cor-texto-3: #6B6255;            /* Metadado, exemplo no campo */
+  --cor-sucesso: #17613A;
+  --cor-sucesso-cheio: #1F7A45;
+  --cor-sucesso-fundo: #E8F2EC;
+  --cor-aviso: #6E4B0C;
+  --cor-aviso-fundo: #F6EBD6;
+  --cor-info-fundo: #E4E9F0;
+  --cor-erro-fundo: #F3E6E1;
+  --cor-neutro-fundo: #EFE9DF;
+
+  /* Letra: Geist; Mono: IBM Plex Mono; itálico de título: Newsreader */
+  --letra: 'Geist', system-ui, sans-serif;
+  --letra-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --letra-italico: 'Newsreader', Georgia, serif;
+  --texto-titulo-1: 500 48px/1 var(--letra);        /* -0.05em */
+  --texto-titulo-2: 500 44px/1.1 var(--letra);      /* -0.05em */
+  --texto-titulo-movel: 500 34px/1.1 var(--letra);  /* -0.05em */
+  --texto-seccao: 600 22px/1.1 var(--letra);        /* -0.03em */
+  --texto-cartao: 600 17px/1.25 var(--letra);       /* -0.02em */
+  --texto-corpo: 400 16px/1.5 var(--letra);         /* nunca menos de 16 num campo */
+  --texto-corpo-2: 400 15px/1.45 var(--letra);
+  --texto-apoio: 400 14px/1.45 var(--letra);
+  --texto-mensagem: 400 13px/1.35 var(--letra);
+  --texto-meta: 400 12px/1.3 var(--letra-mono);     /* o mínimo */
+
+  /* Espaço */
+  --esp-1: 4px; --esp-2: 8px; --esp-3: 12px; --esp-4: 16px; --esp-5: 20px; --esp-6: 28px; --esp-7: 32px;
+
+  /* Medidas */
+  --alt-grande: 52px; --alt-medio: 44px; --alt-compacto: 36px;
+  --menu: 240px; --topo: 68px; --barra: 82px;
+  --fronteira: 1024px;
+
+  /* Movimento */
+  --mov-pressao: 120ms ease;
+  --mov-cor: 160ms ease;
+  --mov-aviso: 260ms cubic-bezier(.2,.8,.2,1);
+  --mov-erro: 280ms ease-out;
+  --mov-passo: 360ms cubic-bezier(.2,.8,.2,1);
+  --mov-cobrir: 560ms cubic-bezier(.7,0,.2,1);
+  --mov-montar: 620ms cubic-bezier(.2,1.1,.3,1);
+  --mov-carregar: 1200ms ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --mov-pressao: 0ms; --mov-cor: 0ms; --mov-aviso: 0ms; --mov-erro: 0ms; --mov-passo: 0ms; --mov-cobrir: 0ms; --mov-montar: 0ms; --mov-carregar: 0ms; }
+}
